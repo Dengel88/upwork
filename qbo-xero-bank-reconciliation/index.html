@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QBO &amp; Xero Multi-Client Bank Reconciliation Engine — 5-Client Pilot MVP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #060a13; color: #f1f5f9; }
+    .mono { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+    .num { font-variant-numeric: tabular-nums; }
+    .card { background: rgba(15, 23, 42, 0.86); border: 1px solid rgba(148, 163, 184, 0.14); backdrop-filter: blur(12px); }
+    .tab-btn { transition: all 0.15s ease; }
+    .tab-btn-active { background: #10b981; color: #052e16; font-weight: 700; box-shadow: 0 0 20px rgba(16, 185, 129, 0.25); }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 999px; }
+  </style>
+</head>
+<body class="min-h-screen pb-16 selection:bg-emerald-400 selection:text-slate-950">
+
+  <!-- Top Header -->
+  <header class="border-b border-slate-800/90 bg-slate-950/90 sticky top-0 z-40 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="../" class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-sky-500 flex items-center justify-center font-extrabold text-slate-950 text-sm mono shadow-lg shadow-emerald-500/20" title="Back to Portfolio Hub">
+          QX
+        </a>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight text-white">QBO &amp; Xero Bank Reconciliation Hub</h1>
+            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mono">Official APIs Only</span>
+            <span class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 mono">5-Client Pilot (3 QBO · 2 Xero)</span>
+          </div>
+          <p class="text-xs text-slate-400">Multi-Entity Matching · 1-to-N Invoices · Stripe/Shopify Net-of-Fee Clearing · Immutable Audit Trail · Built by Ayman K. | Synndicate AI</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-xs">
+          <span class="text-slate-400">Reviewer:</span>
+          <select id="reviewerSelect" class="bg-transparent text-emerald-300 font-semibold focus:outline-none cursor-pointer">
+            <option value="Anna Kowalska (Senior Accountant)" class="bg-slate-900">Anna Kowalska</option>
+            <option value="Marek Nowak (Close Manager)" class="bg-slate-900">Marek Nowak</option>
+            <option value="Elena Petrova (Staff Accountant)" class="bg-slate-900">Elena Petrova</option>
+          </select>
+        </div>
+        <button onclick="runAllReconciliation()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow-lg shadow-emerald-500/20 flex items-center gap-1.5">
+          ▶ Run All Clients
+        </button>
+        <button onclick="openAddClientModal()" class="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/40 text-sky-300 font-semibold text-xs transition">
+          + Add Client
+        </button>
+        <button onclick="simulateApiFailure()" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-semibold text-xs transition">
+          ⚡ Test Failure Alert
+        </button>
+        <button onclick="exportExceptionsCSV()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs transition">
+          ⬇ Exceptions CSV
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Live Alert Banner -->
+  <div id="alertBanner" class="max-w-7xl mx-auto px-4 sm:px-6 pt-4 hidden"></div>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-5 space-y-6">
+
+    <!-- KPI Ribbon -->
+    <section class="grid grid-cols-2 md:grid-cols-5 gap-3" id="kpiRibbon"></section>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3">
+      <div class="flex flex-wrap gap-2" id="tabBar">
+        <button data-tab="tracker" onclick="switchTab('tracker')" class="tab-btn px-3.5 py-2 rounded-xl text-xs bg-slate-900 text-slate-300 border border-slate-800">1. Month-End Tracker</button>
+        <button data-tab="workbench" onclick="switchTab('workbench')" class="tab-btn px-3.5 py-2 rounded-xl text-xs bg-slate-900 text-slate-300 border border-slate-800">2. Matching &amp; 1-Click Queue</button>
+        <button data-tab="exceptions" onclick="switchTab('exceptions')" class="tab-btn px-3.5 py-2 rounded-xl text-xs bg-slate-900 text-slate-300 border border-slate-800">3. Exceptions (Sheets View)</button>
+        <button data-tab="audit" onclick="switchTab('audit')" class="tab-btn px-3.5 py-2 rounded-xl text-xs bg-slate-900 text-slate-300 border border-slate-800">4. Immutable Audit Trail</button>
+        <button data-tab="rules" onclick="switchTab('rules')" class="tab-btn px-3.5 py-2 rounded-xl text-xs bg-slate-900 text-slate-300 border border-slate-800">5. Rules &amp; Staff Playbook</button>
+        <button data-tab="health" onclick="switchTab('health')" class="tab-btn px-3.5 py-2 rounded-xl text-xs bg-slate-900 text-slate-300 border border-slate-800">6. Official APIs &amp; Alerts</button>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <span class="text-slate-400">Active Client Scope:</span>
+        <select id="clientFilter" onchange="renderCurrentTab()" class="rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"></select>
+      </div>
+    </nav>
+
+    <!-- TAB 1: Month-End Close Tracker -->
+    <section id="panel-tracker" class="space-y-5">
+      <div class="card rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white">Month-End Close Matrix — December 2026</h2>
+            <p class="text-xs text-slate-400">Live reconciliation posture across all connected QuickBooks Online &amp; Xero client files. Click any client to jump directly into its matching queue.</p>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] mono">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">QBO: MinorVersion 75</span>
+            <span class="px-2.5 py-1 rounded-lg bg-sky-500/10 border border-sky-500/30 text-sky-300">Xero: API v2.0</span>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
+                <th class="py-3 pr-4">Client File</th>
+                <th class="py-3 px-3">Platform</th>
+                <th class="py-3 px-3">Close Progress</th>
+                <th class="py-3 px-3 text-right">Auto / Approved</th>
+                <th class="py-3 px-3 text-right">1-Click Queue</th>
+                <th class="py-3 px-3 text-right">Exceptions</th>
+                <th class="py-3 px-3 text-right">Clearing Residual</th>
+                <th class="py-3 px-3">API / OAuth Health</th>
+                <th class="py-3 px-3">Last Run</th>
+                <th class="py-3 pl-3 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody id="trackerTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Architecture Highlight Strip -->
+      <div class="grid md:grid-cols-3 gap-4">
+        <div class="card rounded-2xl p-4">
+          <div class="text-xs font-bold text-emerald-400 mono mb-1">ACCOUNTING-SAFE POSTING</div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Neither QBO nor Xero APIs expose a direct "mark bank statement line reconciled" toggle. Our engine posts official <code class="mono text-emerald-300">Payment</code>, <code class="mono text-emerald-300">BillPayment</code>, and clearing <code class="mono text-emerald-300">JournalEntry</code>/<code class="mono text-sky-300">ManualJournal</code> records so native Bank Feeds collapse cleanly into 1-to-1 green matches.
+          </p>
+        </div>
+        <div class="card rounded-2xl p-4">
+          <div class="text-xs font-bold text-sky-400 mono mb-1">STRIPE &amp; SHOPIFY CLEARING</div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Net bank payouts are matched against gross clearing batches, automatically splitting <code class="mono text-sky-300">Dr Bank</code> + <code class="mono text-amber-300">Dr Processing Fees</code> + <code class="mono text-rose-300">Dr Refunds</code> = <code class="mono text-emerald-300">Cr Clearing Account</code> so month-end clearing balances zero out to <code class="mono">$0.00</code>.
+          </p>
+        </div>
+        <div class="card rounded-2xl p-4">
+          <div class="text-xs font-bold text-amber-400 mono mb-1">ZERO SILENT FAILURES</div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Every run checks OAuth2 refresh-token TTL (7-day warning), HTTP 401/403 revocations, HTTP 429 rate limits, and post-run clearing residuals. Failures fire immediate Slack &amp; Email alerts with tenant ID and exact remediation steps.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: Reconciliation Workbench -->
+    <section id="panel-workbench" class="hidden space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-2 text-xs" id="statusFilterPills">
+          <button onclick="setStatusFilter('ALL')" data-sf="ALL" class="sf-btn px-3 py-1.5 rounded-lg bg-slate-800 text-white font-semibold">All Transactions</button>
+          <button onclick="setStatusFilter('QUEUED_APPROVAL')" data-sf="QUEUED_APPROVAL" class="sf-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-amber-300">1-Click Queue</button>
+          <button onclick="setStatusFilter('AUTO_POSTED')" data-sf="AUTO_POSTED" class="sf-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-emerald-300">Auto-Posted</button>
+          <button onclick="setStatusFilter('APPROVED')" data-sf="APPROVED" class="sf-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-sky-300">Human Approved</button>
+          <button onclick="setStatusFilter('EXCEPTION')" data-sf="EXCEPTION" class="sf-btn px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 text-rose-300">Exceptions</button>
+        </div>
+        <button onclick="approveAllQueued()" class="px-3.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-xs transition">
+          ✓ Bulk Approve All Queued in View
+        </button>
+      </div>
+
+      <div id="workbenchList" class="space-y-3"></div>
+    </section>
+
+    <!-- TAB 3: Exceptions List (Google Sheets / Dashboard View) -->
+    <section id="panel-exceptions" class="hidden space-y-4">
+      <div class="card rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white">Per-Client Exceptions List (Google Sheets Sync Mirror)</h2>
+            <p class="text-xs text-slate-400">Everything below confidence threshold, ambiguous duplicates, or payout fee variances lands here with exact mismatch reason and editable reviewer notes.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-[11px] mono">Google Sheets Sync: Ready</span>
+            <button onclick="exportExceptionsCSV()" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+              ⬇ Download Sheets CSV
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
+                <th class="py-3 pr-3">Client / Tx</th>
+                <th class="py-3 px-3">Bank Feed Line</th>
+                <th class="py-3 px-3 text-right">Amount</th>
+                <th class="py-3 px-3">Exception Code &amp; Reason</th>
+                <th class="py-3 px-3 w-64">Reviewer Notes (Editable)</th>
+                <th class="py-3 pl-3 text-right">Resolution</th>
+              </tr>
+            </thead>
+            <tbody id="exceptionsTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: Immutable Audit Trail -->
+    <section id="panel-audit" class="hidden space-y-4">
+      <div class="card rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white">Tamper-Evident Audit Trail (SQLite / Postgres SHA-256 Chain)</h2>
+            <p class="text-xs text-slate-400">Every automated match, rule version, approval click, manual exception resolution, and API posting reference is logged immutably.</p>
+          </div>
+          <button onclick="verifyAuditChain()" class="px-3.5 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-emerald-300 font-semibold text-xs mono transition">
+            ✓ Verify Hash Chain Integrity
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-slate-400 uppercase text-[11px]">
+                <th class="py-2.5 pr-3">Timestamp (UTC)</th>
+                <th class="py-2.5 px-3">Client</th>
+                <th class="py-2.5 px-3">Bank Tx</th>
+                <th class="py-2.5 px-3">Action</th>
+                <th class="py-2.5 px-3">Rule Fired</th>
+                <th class="py-2.5 px-3">Matched Docs</th>
+                <th class="py-2.5 px-3">Actor / Approver</th>
+                <th class="py-2.5 px-3">Notes</th>
+                <th class="py-2.5 pl-3 text-right">SHA-256</th>
+              </tr>
+            </thead>
+            <tbody id="auditTableBody" class="divide-y divide-slate-800/70"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: Rules Configurator & Staff Playbook -->
+    <section id="panel-rules" class="hidden space-y-5">
+      <div class="grid lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-7 card rounded-2xl p-5 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-white">Live Matching Rules Configurator (No Developer Needed)</h2>
+              <p class="text-xs text-slate-400">Adjust thresholds below and click Apply — the matching engine recalculates all 5+ client files immediately.</p>
+            </div>
+            <button onclick="downloadRulesJson()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 mono">
+              ⬇ Export rules_config.json
+            </button>
+          </div>
+
+          <div class="grid sm:grid-cols-2 gap-4 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+              <div class="flex justify-between mb-1.5">
+                <label class="font-semibold text-slate-200">Auto-Post Threshold</label>
+                <span id="valAutoPost" class="mono text-emerald-400 font-bold">95%</span>
+              </div>
+              <input id="inpAutoPost" type="range" min="80" max="99" value="95" oninput="syncRuleLabels()" class="w-full accent-emerald-400">
+              <p class="text-[11px] text-slate-400 mt-1">Matches ≥ this score auto-post to QBO/Xero (unless auto-post is off for that client).</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+              <div class="flex justify-between mb-1.5">
+                <label class="font-semibold text-slate-200">1-Click Approval Floor</label>
+                <span id="valQueueFloor" class="mono text-amber-400 font-bold">75%</span>
+              </div>
+              <input id="inpQueueFloor" type="range" min="60" max="92" value="75" oninput="syncRuleLabels()" class="w-full accent-amber-400">
+              <p class="text-[11px] text-slate-400 mt-1">Matches between Floor and Auto-Post enter 1-Click Approval Queue. Below goes to Exceptions.</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+              <div class="flex justify-between mb-1.5">
+                <label class="font-semibold text-slate-200">Exact Date Window</label>
+                <span id="valDateWin" class="mono text-sky-400 font-bold">±3 days</span>
+              </div>
+              <input id="inpDateWin" type="range" min="1" max="10" value="3" oninput="syncRuleLabels()" class="w-full accent-sky-400">
+              <p class="text-[11px] text-slate-400 mt-1">Max days between bank settlement date and invoice/bill date for full R1 score.</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+              <div class="flex justify-between mb-1.5">
+                <label class="font-semibold text-slate-200">FX / Wire Variance Cap</label>
+                <span id="valFxCap" class="mono text-indigo-400 font-bold">1.5%</span>
+              </div>
+              <input id="inpFxCap" type="range" min="0.2" max="3.5" step="0.1" value="1.5" oninput="syncRuleLabels()" class="w-full accent-indigo-400">
+              <p class="text-[11px] text-slate-400 mt-1">Max % variance (intermediary bank fee / FX spread) allowed into 1-Click Queue.</p>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-800">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Vendor / Bank Statement Aliases</h3>
+            <div id="aliasChips" class="flex flex-wrap gap-2 mb-3"></div>
+            <div class="flex flex-wrap gap-2">
+              <input id="newAliasRaw" type="text" placeholder="Bank feed text (e.g. GOOG *ADS)" class="flex-1 min-w-[160px] rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+              <input id="newAliasCanon" type="text" placeholder="Ledger vendor (e.g. Google Ads)" class="flex-1 min-w-[160px] rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:border-emerald-500">
+              <button onclick="addVendorAlias()" class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-white">+ Add Alias</button>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button onclick="resetDefaultRules()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-300">Reset Defaults</button>
+            <button onclick="applyRulesAndRerun()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition shadow-lg shadow-emerald-500/20">
+              ✓ Apply Rules &amp; Re-Run Engine
+            </button>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 card rounded-2xl p-5 space-y-4">
+          <h2 class="text-base font-bold text-white">Staff Rules Playbook (Quick Guide)</h2>
+          <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+            <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+              <div class="font-bold text-emerald-300 mono mb-1">R1 — Exact 1-to-1 Match</div>
+              Same amount (±$0.01), date within window, and normalized vendor or invoice number in bank reference. Auto-posts when ≥ Auto-Post Threshold.
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+              <div class="font-bold text-sky-300 mono mb-1">R2 — Single Payment → Multiple Invoices</div>
+              Bounded subset-sum solver matches one SEPA/ACH/wire receipt against 2–5 open invoices for the same customer. If two subsets tie, routes to Exceptions instead of guessing.
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+              <div class="font-bold text-indigo-300 mono mb-1">R3 — Stripe &amp; Shopify Net-of-Fee Clearing</div>
+              Matches net bank deposit against gross clearing batch minus processing fees and refunds. Auto-generates balanced journal split so clearing account closes at <code class="mono">$0.00</code>. Unexpected variances route to Exceptions.
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+              <div class="font-bold text-amber-300 mono mb-1">R4 — Fuzzy Vendor / FX / Wire Fee Variance</div>
+              Catches small intermediary bank fees (e.g. €25 wire deduction) or delayed settlement dates within cap. Always held for human 1-Click Approval.
+            </div>
+            <div class="p-3 rounded-xl bg-slate-900/70 border border-slate-800">
+              <div class="font-bold text-rose-300 mono mb-1">R5 — Guardrails &amp; Exceptions</div>
+              Duplicate identical-amount invoices, missing bills, or fee spikes above cap never auto-post. They land in the client's Exceptions Sheet with a clear reason code.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 6: Official APIs & Failure Alerts -->
+    <section id="panel-health" class="hidden space-y-5">
+      <div class="grid md:grid-cols-2 gap-5">
+        <div class="card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-white">Intuit QuickBooks Online API v3</h3>
+            <span class="whitespace-nowrap px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-[11px] mono">OFFICIAL OAUTH 2.0</span>
+          </div>
+          <ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-4">
+            <li>Scoped per client via <code class="mono text-emerald-300">realmId</code> + encrypted refresh token vault (100-day rolling rotation).</li>
+            <li>Pulls <code class="mono">Purchase</code>, <code class="mono">Deposit</code>, <code class="mono">Invoice</code> (Balance &gt; 0), <code class="mono">Bill</code> (Balance &gt; 0), and <code class="mono">Account</code> via <code class="mono">minorversion=75</code>.</li>
+            <li>Posts <code class="mono">Payment</code>, <code class="mono">BillPayment</code>, or balanced clearing <code class="mono">JournalEntry</code> with optimistic locking (<code class="mono">SyncToken</code>).</li>
+            <li>Rate-limit safe: exponential backoff on HTTP 429 (500 req/min limit).</li>
+          </ul>
+        </div>
+
+        <div class="card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-sm text-white">Xero Accounting API v2.0</h3>
+            <span class="whitespace-nowrap px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-500/30 text-[11px] mono">OFFICIAL OAUTH 2.0 + PKCE</span>
+          </div>
+          <ul class="text-xs text-slate-300 space-y-1.5 list-disc pl-4">
+            <li>Multi-tenant discovery via <code class="mono text-sky-300">/connections</code>; every call strictly passes <code class="mono text-sky-300">Xero-tenant-id</code>.</li>
+            <li>Pulls <code class="mono">BankTransactions?where=IsReconciled==false</code> and <code class="mono">Invoices?where=Status=="AUTHORISED"&amp;&amp;AmountDue&gt;0</code>.</li>
+            <li>Posts <code class="mono">Payments</code> and <code class="mono">ManualJournals</code> for Stripe/Shopify net-of-fee clearing accounts.</li>
+            <li>Respects 60 req/min &amp; 5,000 req/day quota + 60-day refresh token rotation watchdog.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card rounded-2xl p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-white">Active Alerts &amp; Incident Feed (Slack + Email Webhooks)</h2>
+            <p class="text-xs text-slate-400">Zero silent failures: token expiries, revoked OAuth connections, API errors, and clearing mismatches fire immediately.</p>
+          </div>
+          <div class="flex gap-2">
+            <button onclick="simulateApiFailure()" class="px-3 py-1.5 rounded-lg bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-rose-200 text-xs font-semibold">
+              ⚡ Simulate OAuth 401 Failure
+            </button>
+            <button onclick="clearSimulatedAlerts()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs">
+              Reconnect &amp; Resolve
+            </button>
+          </div>
+        </div>
+        <div id="alertsList" class="space-y-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Add Client File (No-Code Onboarding) -->
+  <div id="addClientModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="card rounded-2xl max-w-lg w-full p-6 space-y-4 border-slate-700">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Add New Client File (No Developer Needed)</h3>
+          <p class="text-xs text-slate-400">Onboard client #6+ via official QBO or Xero OAuth2 and map clearing accounts.</p>
+        </div>
+        <button onclick="closeAddClientModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-3 text-xs">
+        <div class="sm:col-span-2">
+          <label class="block text-slate-400 mb-1">Client Legal Name</label>
+          <input id="newClientName" type="text" placeholder="e.g. Krakow Design Studio Sp. z o.o." class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Accounting Platform</label>
+          <select id="newClientPlatform" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white">
+            <option value="QBO">QuickBooks Online (API v3)</option>
+            <option value="XERO">Xero (API v2.0)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Base Currency</label>
+          <select id="newClientCurrency" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white">
+            <option value="EUR">EUR (€)</option>
+            <option value="USD">USD ($)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="PLN">PLN (zł)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Operating Bank Account Code</label>
+          <input id="newClientBank" type="text" value="1010" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white mono">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">Stripe / Shopify Clearing Code</label>
+          <input id="newClientClearing" type="text" value="1080" class="w-full rounded-lg bg-slate-900 border border-slate-700 px-3 py-2 text-white mono">
+        </div>
+        <div class="sm:col-span-2 flex items-center gap-2 pt-1">
+          <input id="newClientAutoPost" type="checkbox" checked class="accent-emerald-400">
+          <label for="newClientAutoPost" class="text-slate-300">Enable Auto-Post for high-confidence matches (≥ threshold)</label>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+        <button onclick="closeAddClientModal()" class="px-4 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-300">Cancel</button>
+        <button onclick="submitNewClient()" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs">
+          Connect Official OAuth &amp; Add Client
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: API Payload Inspector -->
+  <div id="payloadModal" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="card rounded-2xl max-w-2xl w-full p-6 space-y-4 border-slate-700">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white" id="payloadTitle">Official API Posting Payload</h3>
+          <p class="text-xs text-slate-400" id="payloadSubtitle"></p>
+        </div>
+        <button onclick="closePayloadModal()" class="text-slate-400 hover:text-white text-lg">✕</button>
+      </div>
+      <pre id="payloadCode" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-[11px] text-emerald-300 mono overflow-x-auto max-h-[60vh]"></pre>
+    </div>
+  </div>
+
+  <script>
+    const CURRENCY_SYM = { USD: '$', EUR: '€', GBP: '£', PLN: 'zł ' };
+
+    const state = {
+      activeTab: 'tracker',
+      statusFilter: 'ALL',
+      rules: {
+        autoPostMin: 95,
+        queueFloor: 75,
+        exactDateWindow: 3,
+        fxVarianceCap: 1.5,
+        aliases: {
+          'AMZN MKTP': 'Amazon Business',
+          'STRIPE TRANSFER': 'Stripe',
+          'SHOPIFY PAYMENTS': 'Shopify',
+          'DHL EXPRESS PL': 'DHL Express',
+          'MCKESSON MED': 'McKesson Medical-Surgical',
+          'AWS EMEA': 'Amazon Web Services'
+        }
+      },
+      clients: [
+        { id: 'cli_northstar', name: 'Northstar DTC Labs Ltd', platform: 'QBO', currency: 'USD', tenantId: '9130356810442210', bankCode: '1010', clearingCode: '1080/1085', tokenDays: 68, healthy: true, autoPost: true, lastRun: '2026-12-23 14:18 UTC' },
+        { id: 'cli_vistula', name: 'Vistula Logistics Sp. z o.o.', platform: 'QBO', currency: 'EUR', tenantId: '9130356810991145', bankCode: '1015', clearingCode: '—', tokenDays: 52, healthy: true, autoPost: true, lastRun: '2026-12-23 14:18 UTC' },
+        { id: 'cli_peak', name: 'Peak Health Clinics LLC', platform: 'QBO', currency: 'USD', tenantId: '9130356810773321', bankCode: '1020', clearingCode: '1080', tokenDays: 4, healthy: true, autoPost: true, lastRun: '2026-12-23 14:18 UTC' },
+        { id: 'cli_harbour', name: 'Harbour Craft Roasters Ltd', platform: 'XERO', currency: 'GBP', tenantId: 'a4f8b210-6c1d-4e92-8a40', bankCode: '090', clearingCode: '095/096', tokenDays: 41, healthy: true, autoPost: true, lastRun: '2026-12-23 14:18 UTC' },
+        { id: 'cli_baltic', name: 'Baltic SaaS Studio GmbH', platform: 'XERO', currency: 'EUR', tenantId: 'f921c8e4-301b-42a9-b811', bankCode: '090', clearingCode: '096', tokenDays: 38, healthy: true, autoPost: true, lastRun: '2026-12-23 14:18 UTC' }
+      ],
+      transactions: [
+        {
+          txId: 'BTX-NS-101', clientId: 'cli_northstar', date: '2026-12-18', direction: 'INFLOW', amount: 4847.20,
+          counterparty: 'STRIPE TRANSFER ST-9941', ref: 'PO-STR-1218',
+          ruleId: 'R3_PAYOUT_CLEARING', ruleName: 'Stripe Net-of-Fee Payout Clearing', baseConfidence: 98, dateGap: 1, variancePct: 0,
+          matchedDocs: ['STR-BATCH-1218'], exceptionCode: null, status: 'AUTO_POSTED', humanOverride: null, reviewerNotes: '',
+          explanation: 'Net bank deposit $4,847.20 matches gross Stripe Clearing batch $5,000.00 minus $152.80 processing fees (3.06%). Clearing closes to $0.00.',
+          splits: [
+            { account: '1010 Operating Bank', dr: 4847.20, cr: 0, desc: 'Stripe net payout deposit' },
+            { account: '6120 Merchant Processing Fees', dr: 152.80, cr: 0, desc: 'Stripe fees withheld (3.06%)' },
+            { account: '1080 Stripe Clearing', dr: 0, cr: 5000.00, desc: 'Clear gross batch STR-BATCH-1218' }
+          ]
+        },
+        {
+          txId: 'BTX-NS-102', clientId: 'cli_northstar', date: '2026-12-19', direction: 'INFLOW', amount: 8214.50,
+          counterparty: 'SHOPIFY PAYMENTS US', ref: 'SHP-88412',
+          ruleId: 'R3_PAYOUT_CLEARING', ruleName: 'Shopify Net-of-Fee + Refunds Clearing', baseConfidence: 98, dateGap: 1, variancePct: 0,
+          matchedDocs: ['SHP-BATCH-88412'], exceptionCode: null, status: 'AUTO_POSTED', humanOverride: null, reviewerNotes: '',
+          explanation: 'Net Shopify payout $8,214.50 matches gross clearing $8,620.00 minus $245.50 Shopify fees and $160.00 customer refunds.',
+          splits: [
+            { account: '1010 Operating Bank', dr: 8214.50, cr: 0, desc: 'Shopify net payout deposit' },
+            { account: '6120 Merchant Processing Fees', dr: 245.50, cr: 0, desc: 'Shopify payment fees (2.85%)' },
+            { account: '4050 Sales Refunds & Allowances', dr: 160.00, cr: 0, desc: 'Shopify payout refund offset' },
+            { account: '1085 Shopify Clearing', dr: 0, cr: 8620.00, desc: 'Clear gross batch SHP-BATCH-88412' }
+          ]
+        },
+        {
+          txId: 'BTX-NS-103', clientId: 'cli_northstar', date: '2026-12-20', direction: 'OUTFLOW', amount: 1240.00,
+          counterparty: 'AMZN MKTP US*4R92', ref: 'BILL-4410',
+          ruleId: 'R1_EXACT_1TO1', ruleName: 'Exact 1-to-1 Vendor Alias + Ref', baseConfidence: 99, dateGap: 1, variancePct: 0,
+          matchedDocs: ['BILL-4410'], exceptionCode: null, status: 'AUTO_POSTED', humanOverride: null, reviewerNotes: '',
+          explanation: 'Alias AMZN MKTP -> Amazon Business; exact amount $1,240.00 + exact ref BILL-4410 hit.',
+          splits: []
+        },
+        {
+          txId: 'BTX-NS-104', clientId: 'cli_northstar', date: '2026-12-21', direction: 'OUTFLOW', amount: 419.99,
+          counterparty: 'UNKNOWN POS TERMINAL #884', ref: 'CARD-9912',
+          ruleId: 'R5_UNMATCHED', ruleName: 'No Open Bill Found', baseConfidence: 0, dateGap: 0, variancePct: 100,
+          matchedDocs: [], exceptionCode: 'NO_OPEN_ITEM', status: 'EXCEPTION', humanOverride: null, reviewerNotes: 'Ask client for receipt — possible founder software renewal.',
+          explanation: 'No open vendor bill matches $419.99. Held from auto-post until receipt or coding rule is supplied.',
+          splits: []
+        },
+        {
+          txId: 'BTX-VL-201', clientId: 'cli_vistula', date: '2026-12-19', direction: 'INFLOW', amount: 12450.00,
+          counterparty: 'NORDIC RETAIL GROUP AB', ref: 'BATCH INV-2041 INV-2048 INV-2055',
+          ruleId: 'R2_MULTI_INVOICE_BATCH', ruleName: 'Single Payment → 3 Invoices', baseConfidence: 97, dateGap: 1, variancePct: 0,
+          matchedDocs: ['INV-2041 (€4,200)', 'INV-2048 (€5,100)', 'INV-2055 (€3,150)'], exceptionCode: null, status: 'AUTO_POSTED', humanOverride: null, reviewerNotes: '',
+          explanation: 'Single SEPA receipt €12,450.00 exactly clears 3 open invoices for Nordic Retail Group AB (3/3 refs confirmed).',
+          splits: []
+        },
+        {
+          txId: 'BTX-VL-202', clientId: 'cli_vistula', date: '2026-12-20', direction: 'OUTFLOW', amount: 1840.00,
+          counterparty: 'DHL EXPRESS PL', ref: 'DHL-8821',
+          ruleId: 'R1_EXACT_1TO1', ruleName: 'Exact 1-to-1 Bill Match', baseConfidence: 99, dateGap: 2, variancePct: 0,
+          matchedDocs: ['DHL-8821'], exceptionCode: null, status: 'AUTO_POSTED', humanOverride: null, reviewerNotes: '',
+          explanation: 'Exact amount €1,840.00, alias DHL Express, ref DHL-8821 matched within ±3d window.',
+          splits: []
+        },
+        {
+          txId: 'BTX-VL-203', clientId: 'cli_vistula', date: '2026-12-21', direction: 'INFLOW', amount: 3175.00,
+          counterparty: 'ALPINE TRADING GMBH', ref: 'INV-2060',
+          ruleId: 'R4_FX_OR_WIRE_VARIANCE', ruleName: 'Intermediary Wire Fee Variance (€25)', baseConfidence: 86, dateGap: 1, variancePct: 0.78,
+          matchedDocs: ['INV-2060 (€3,200.00)'], exceptionCode: null, status: 'QUEUED_APPROVAL', humanOverride: null, reviewerNotes: '',
+          explanation: 'SEPA wire €3,175.00 vs open invoice €3,200.00 (0.78% / €25.00 gap — intermediary bank charge). Queued for 1-click approval with €25 Bank Fees split.',
+          splits: [
+            { account: '1015 EUR Operating Bank', dr: 3175.00, cr: 0, desc: 'SEPA wire received' },
+            { account: '6140 Bank Wire Charges', dr: 25.00, cr: 0, desc: 'Intermediary SWIFT/SEPA fee' },
+            { account: '1200 Accounts Receivable', dr: 0, cr: 3200.00, desc: 'Close INV-2060 Alpine Trading' }
+          ]
+        },
+        {
+          txId: 'BTX-PH-301', clientId: 'cli_peak', date: '2026-12-18', direction: 'OUTFLOW', amount: 2650.00,
+          counterparty: 'MCKESSON MED SURGICAL', ref: 'PO-7721',
+          ruleId: 'R4_FUZZY_DATE_VENDOR', ruleName: 'Date Window Drift (5 days)', baseConfidence: 89, dateGap: 5, variancePct: 0,
+          matchedDocs: ['BILL-7721'], exceptionCode: null, status: 'QUEUED_APPROVAL', humanOverride: null, reviewerNotes: '',
+          explanation: 'Exact amount $2,650.00 & aliased vendor McKesson Medical-Surgical, but bank cleared 5 days after bill due date (outside ±3d auto-post window).',
+          splits: []
+        },
+        {
+          txId: 'BTX-PH-302', clientId: 'cli_peak', date: '2026-12-19', direction: 'INFLOW', amount: 1500.00,
+          counterparty: 'BLUECROSS PATIENT CO-PAY', ref: '',
+          ruleId: 'R5_AMBIGUOUS_MATCH', ruleName: 'Ambiguous Duplicate Open Invoices', baseConfidence: 68, dateGap: 1, variancePct: 0,
+          matchedDocs: ['INV-901 ($1,500)', 'INV-902 ($1,500)'], exceptionCode: 'AMBIGUOUS_DUPLICATE', status: 'EXCEPTION', humanOverride: null, reviewerNotes: 'Check BlueCross ERA portal to confirm which claim ID was settled.',
+          explanation: 'Two identical-amount open invoices ($1,500.00) exist for BlueCross on the same date with no reference on bank feed. Engine refuses to guess.',
+          splits: []
+        },
+        {
+          txId: 'BTX-HR-401', clientId: 'cli_harbour', date: '2026-12-19', direction: 'INFLOW', amount: 3412.60,
+          counterparty: 'SHOPIFY PAYMENTS UK', ref: 'SHP-UK-902',
+          ruleId: 'R3_PAYOUT_CLEARING', ruleName: 'Shopify UK Net-of-Fee Clearing', baseConfidence: 98, dateGap: 1, variancePct: 0,
+          matchedDocs: ['SHP-UK-902'], exceptionCode: null, status: 'AUTO_POSTED', humanOverride: null, reviewerNotes: '',
+          explanation: 'Xero Bank Feed £3,412.60 matched to Shopify Clearing £3,500.00 minus £87.40 processing fee (2.50%). Xero ManualJournal ready.',
+          splits: [
+            { account: '090 GBP Business Bank', dr: 3412.60, cr: 0, desc: 'Shopify UK payout' },
+            { account: '404 Merchant Fees', dr: 87.40, cr: 0, desc: 'Shopify UK fee (2.50%)' },
+            { account: '095 Shopify Clearing', dr: 0, cr: 3500.00, desc: 'Clear SHP-UK-902' }
+          ]
+        },
+        {
+          txId: 'BTX-HR-402', clientId: 'cli_harbour', date: '2026-12-20', direction: 'INFLOW', amount: 6280.00,
+          counterparty: 'SOHO COFFEE COLLECTIVE LTD', ref: 'REMIT DEC',
+          ruleId: 'R2_MULTI_INVOICE_BATCH', ruleName: 'Single Payment → 2 Invoices (No Inv# Ref)', baseConfidence: 90, dateGap: 2, variancePct: 0,
+          matchedDocs: ['INV-311 (£3,880)', 'INV-319 (£2,400)'], exceptionCode: null, status: 'QUEUED_APPROVAL', humanOverride: null, reviewerNotes: '',
+          explanation: 'Exact subset-sum match (£3,880 + £2,400 = £6,280.00) for Soho Coffee Collective, but bank reference omitted invoice numbers -> queued for 1-click confirmation.',
+          splits: []
+        },
+        {
+          txId: 'BTX-HR-403', clientId: 'cli_harbour', date: '2026-12-21', direction: 'INFLOW', amount: 2890.00,
+          counterparty: 'STRIPE TRANSFER UK', ref: 'PO-STR-UK-44',
+          ruleId: 'R3_PAYOUT_VARIANCE', ruleName: 'Stripe Clearing Fee Variance (£28)', baseConfidence: 62, dateGap: 1, variancePct: 0.93,
+          matchedDocs: ['STR-UK-44 (Gross £3,000)'], exceptionCode: 'PAYOUT_FEE_VARIANCE', status: 'EXCEPTION', humanOverride: null, reviewerNotes: 'Likely £28 Stripe dispute/chargeback fee — verify in Stripe Dashboard.',
+          explanation: 'Expected net £2,918.00 (Gross £3,000 - £82 fee) but bank received £2,890.00 (£28.00 unexplained clearing variance). Held to prevent misstated clearing balance.',
+          splits: []
+        },
+        {
+          txId: 'BTX-BS-501', clientId: 'cli_baltic', date: '2026-12-19', direction: 'INFLOW', amount: 9675.40,
+          counterparty: 'STRIPE TRANSFER EU', ref: 'PO-EU-1219',
+          ruleId: 'R3_PAYOUT_CLEARING', ruleName: 'Stripe EU Net-of-Fee Clearing', baseConfidence: 98, dateGap: 1, variancePct: 0,
+          matchedDocs: ['STR-EU-1219'], exceptionCode: null, status: 'AUTO_POSTED', humanOverride: null, reviewerNotes: '',
+          explanation: 'Matched Stripe EU payout €9,675.40 against gross SaaS clearing batch €9,950.00 minus €274.60 Stripe fees (2.76%).',
+          splits: [
+            { account: '090 EUR Operating Bank', dr: 9675.40, cr: 0, desc: 'Stripe EU payout' },
+            { account: '404 Merchant Fees', dr: 274.60, cr: 0, desc: 'Stripe EU fee (2.76%)' },
+            { account: '096 Stripe Clearing', dr: 0, cr: 9950.00, desc: 'Clear STR-EU-1219' }
+          ]
+        },
+        {
+          txId: 'BTX-BS-502', clientId: 'cli_baltic', date: '2026-12-20', direction: 'OUTFLOW', amount: 2110.50,
+          counterparty: 'AWS EMEA SARL', ref: 'AWS-DEC-2026',
+          ruleId: 'R1_EXACT_1TO1', ruleName: 'Exact 1-to-1 Vendor Alias + Ref', baseConfidence: 99, dateGap: 1, variancePct: 0,
+          matchedDocs: ['AWS-DEC-2026'], exceptionCode: null, status: 'AUTO_POSTED', humanOverride: null, reviewerNotes: '',
+          explanation: 'Alias AWS EMEA -> Amazon Web Services; exact €2,110.50 match on Xero Bill AWS-DEC-2026.',
+          splits: []
+        }
+      ],
+      alerts: [
+        {
+          id: 'ALT-PH-EXP',
+          severity: 'WARNING',
+          clientId: 'cli_peak',
+          clientName: 'Peak Health Clinics LLC',
+          platform: 'QBO',
+          code: 'OAUTH_EXPIRING_SOON',
+          message: 'QuickBooks Online refresh token expires in 4 days (threshold: 7 days).',
+          action: 'Run background token rotation or re-authorize QBO OAuth before Dec 27 close.',
+          timestamp: '2026-12-23 14:18:04 UTC',
+          simulated: false
+        }
+      ],
+      auditLog: []
+    };
+
+    function simpleHash(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return ('00000000' + (h >>> 0).toString(16)).slice(-8) + ('00000000' + ((h * 31) >>> 0).toString(16)).slice(-8);
+    }
+
+    function appendAudit(client, tx, action, actor, notes = '') {
+      const prev = state.auditLog.length ? state.auditLog[0].hash : 'GENESIS';
+      const ts = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+      const payload = `${ts}|${client.id}|${tx.txId}|${action}|${tx.ruleId}|${actor}|${notes}|${prev}`;
+      state.auditLog.unshift({
+        ts,
+        clientId: client.id,
+        clientName: client.name,
+        platform: client.platform,
+        txId: tx.txId,
+        action,
+        ruleId: tx.ruleId,
+        matchedDocs: tx.matchedDocs.join(', ') || '—',
+        actor,
+        notes: notes || tx.reviewerNotes || '—',
+        prevHash: prev,
+        hash: simpleHash(payload)
+      });
+    }
+
+    function seedInitialAudit() {
+      state.auditLog = [];
+      state.transactions.forEach(tx => {
+        const client = state.clients.find(c => c.id === tx.clientId);
+        appendAudit(client, tx, tx.status, 'engine:v1.0', tx.status === 'EXCEPTION' ? tx.exceptionCode : 'Scheduled pilot run');
+      });
+    }
+
+    function fmtMoney(amount, currency) {
+      const sym = CURRENCY_SYM[currency] || (currency + ' ');
+      return sym + Number(amount).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function getFilteredClientId() {
+      return document.getElementById('clientFilter').value;
+    }
+
+    function populateClientFilter() {
+      const sel = document.getElementById('clientFilter');
+      const prev = sel.value || 'ALL';
+      sel.innerHTML = `<option value="ALL">All Pilot Clients (${state.clients.length})</option>` +
+        state.clients.map(c => `<option value="${c.id}">${c.name} (${c.platform})</option>`).join('');
+      sel.value = state.clients.some(c => c.id === prev) ? prev : 'ALL';
+    }
+
+    function renderAlertBanner() {
+      const el = document.getElementById('alertBanner');
+      if (!state.alerts.length) {
+        el.classList.add('hidden');
+        return;
+      }
+      const crit = state.alerts.find(a => a.severity === 'CRITICAL') || state.alerts[0];
+      const isCrit = crit.severity === 'CRITICAL';
+      el.classList.remove('hidden');
+      el.innerHTML = `
+        <div class="rounded-2xl px-4 py-3 border flex flex-wrap items-center justify-between gap-3 ${isCrit ? 'bg-rose-500/15 border-rose-500/40 text-rose-100' : 'bg-amber-500/10 border-amber-500/35 text-amber-100'}">
+          <div class="flex items-center gap-3 text-xs">
+            <span class="px-2 py-0.5 rounded-md font-bold mono ${isCrit ? 'bg-rose-500 text-white' : 'bg-amber-400 text-slate-950'}">${crit.severity}</span>
+            <span><strong>${crit.clientName} (${crit.platform})</strong> — ${crit.message}</span>
+            <span class="hidden md:inline text-slate-300">→ ${crit.action}</span>
+          </div>
+          <button onclick="switchTab('health')" class="text-xs font-semibold underline hover:text-white">Inspect Alerts (${state.alerts.length}) →</button>
+        </div>
+      `;
+    }
+
+    function renderKPIs() {
+      const qboCount = state.clients.filter(c => c.platform === 'QBO').length;
+      const xeroCount = state.clients.filter(c => c.platform === 'XERO').length;
+      const total = state.transactions.length;
+      const resolved = state.transactions.filter(t => t.status === 'AUTO_POSTED' || t.status === 'APPROVED').length;
+      const queued = state.transactions.filter(t => t.status === 'QUEUED_APPROVAL').length;
+      const exceptions = state.transactions.filter(t => t.status === 'EXCEPTION').length;
+      const pct = total ? Math.round((resolved / total) * 100) : 0;
+      const clearingException = state.transactions.filter(t => t.exceptionCode === 'PAYOUT_FEE_VARIANCE' && t.status === 'EXCEPTION').length;
+
+      document.getElementById('kpiRibbon').innerHTML = `
+        <div class="card rounded-2xl p-4">
+          <div class="text-[11px] text-slate-400 uppercase font-semibold">Connected Files</div>
+          <div class="text-2xl font-extrabold text-white mt-1 num">${state.clients.length}</div>
+          <div class="text-[11px] text-slate-400 mt-1 mono">${qboCount} QBO · ${xeroCount} Xero</div>
+        </div>
+        <div class="card rounded-2xl p-4">
+          <div class="text-[11px] text-slate-400 uppercase font-semibold">Reconciled Rate</div>
+          <div class="text-2xl font-extrabold text-emerald-400 mt-1 num">${pct}%</div>
+          <div class="text-[11px] text-slate-400 mt-1">${resolved} of ${total} bank lines posted</div>
+        </div>
+        <div class="card rounded-2xl p-4">
+          <div class="text-[11px] text-slate-400 uppercase font-semibold">1-Click Approval Queue</div>
+          <div class="text-2xl font-extrabold text-amber-400 mt-1 num">${queued}</div>
+          <div class="text-[11px] text-slate-400 mt-1">Ready for instant staff sign-off</div>
+        </div>
+        <div class="card rounded-2xl p-4">
+          <div class="text-[11px] text-slate-400 uppercase font-semibold">Open Exceptions</div>
+          <div class="text-2xl font-extrabold ${exceptions ? 'text-rose-400' : 'text-emerald-400'} mt-1 num">${exceptions}</div>
+          <div class="text-[11px] text-slate-400 mt-1">Synced to per-client Sheets</div>
+        </div>
+        <div class="card rounded-2xl p-4 col-span-2 md:col-span-1">
+          <div class="text-[11px] text-slate-400 uppercase font-semibold">Clearing Accounts</div>
+          <div class="text-2xl font-extrabold ${clearingException ? 'text-amber-300' : 'text-emerald-400'} mt-1 mono">${clearingException ? '£28.00' : '$0.00'}</div>
+          <div class="text-[11px] text-slate-400 mt-1">${clearingException ? '1 Stripe variance flagged' : 'All Stripe/Shopify zeroed'}</div>
+        </div>
+      `;
+    }
+
+    function renderTracker() {
+      const tbody = document.getElementById('trackerTableBody');
+      tbody.innerHTML = state.clients.map(c => {
+        const txs = state.transactions.filter(t => t.clientId === c.id);
+        const done = txs.filter(t => t.status === 'AUTO_POSTED' || t.status === 'APPROVED').length;
+        const queued = txs.filter(t => t.status === 'QUEUED_APPROVAL').length;
+        const exc = txs.filter(t => t.status === 'EXCEPTION').length;
+        const pct = txs.length ? Math.round((done / txs.length) * 100) : 100;
+        const clearingVar = txs.some(t => t.exceptionCode === 'PAYOUT_FEE_VARIANCE' && t.status === 'EXCEPTION') ? fmtMoney(28, c.currency) : fmtMoney(0, c.currency);
+
+        let healthBadge = `<span class="whitespace-nowrap inline-block px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mono text-[11px]">OK · ${c.tokenDays}d</span>`;
+        if (!c.healthy) {
+          healthBadge = `<span class="whitespace-nowrap inline-block px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 mono text-[11px]">401 REVOKED</span>`;
+        } else if (c.tokenDays <= 7) {
+          healthBadge = `<span class="whitespace-nowrap inline-block px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/35 mono text-[11px]">EXPIRING · ${c.tokenDays}d</span>`;
+        }
+
+        const platBadge = c.platform === 'QBO'
+          ? `<span class="whitespace-nowrap inline-block px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-bold mono text-[11px]">QBO v3</span>`
+          : `<span class="whitespace-nowrap inline-block px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30 font-bold mono text-[11px]">Xero v2</span>`;
+
+        return `
+          <tr class="hover:bg-slate-900/60 transition">
+            <td class="py-3.5 pr-4">
+              <div class="font-semibold text-white">${c.name}</div>
+              <div class="text-[11px] text-slate-400 mono">${c.currency} · Bank ${c.bankCode} · Tenant ${c.tenantId.slice(0, 12)}…</div>
+            </td>
+            <td class="py-3.5 px-3">${platBadge}</td>
+            <td class="py-3.5 px-3 min-w-[140px]">
+              <div class="flex items-center justify-between text-[11px] mb-1">
+                <span class="mono font-semibold ${pct === 100 ? 'text-emerald-400' : 'text-slate-200'}">${pct}%</span>
+                <span class="text-slate-400">${done}/${txs.length}</span>
+              </div>
+              <div class="h-1.5 w-full rounded-full bg-slate-800 overflow-hidden">
+                <div class="h-full rounded-full ${pct === 100 ? 'bg-emerald-400' : 'bg-sky-400'}" style="width:${pct}%"></div>
+              </div>
+            </td>
+            <td class="py-3.5 px-3 text-right mono text-emerald-300 font-semibold">${done}</td>
+            <td class="py-3.5 px-3 text-right mono ${queued ? 'text-amber-300 font-bold' : 'text-slate-500'}">${queued}</td>
+            <td class="py-3.5 px-3 text-right mono ${exc ? 'text-rose-400 font-bold' : 'text-slate-500'}">${exc}</td>
+            <td class="py-3.5 px-3 text-right mono ${clearingVar.includes('28') ? 'text-rose-300 font-bold' : 'text-emerald-400'}">${clearingVar}</td>
+            <td class="py-3.5 px-3">${healthBadge}</td>
+            <td class="py-3.5 px-3 text-[11px] text-slate-400 mono">${c.lastRun}</td>
+            <td class="py-3.5 pl-3 text-right">
+              <button onclick="openClientWorkbench('${c.id}')" class="whitespace-nowrap px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-emerald-500 hover:text-slate-950 text-slate-200 font-semibold transition">Open →</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function statusBadge(status) {
+      const map = {
+        AUTO_POSTED: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+        APPROVED: 'bg-sky-500/15 text-sky-300 border-sky-500/35',
+        QUEUED_APPROVAL: 'bg-amber-500/15 text-amber-300 border-amber-500/40',
+        EXCEPTION: 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+      };
+      return `<span class="px-2.5 py-0.5 rounded-full border text-[11px] font-bold mono ${map[status] || ''}">${status.replace('_', ' ')}</span>`;
+    }
+
+    function renderWorkbench() {
+      const cid = getFilteredClientId();
+      const sf = state.statusFilter;
+      const list = state.transactions.filter(tx => (cid === 'ALL' || tx.clientId === cid) && (sf === 'ALL' || tx.status === sf));
+      const container = document.getElementById('workbenchList');
+
+      if (!list.length) {
+        container.innerHTML = `<div class="card rounded-2xl p-8 text-center text-sm text-slate-400">No transactions match the selected client and status filter.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(tx => {
+        const c = state.clients.find(x => x.id === tx.clientId);
+        const splitsHtml = tx.splits.length ? `
+          <div class="mt-3 p-3 rounded-xl bg-slate-950/80 border border-slate-800">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-sky-300 mono mb-1.5">Balanced Clearing / Split Journal Entry (Auto-Generated)</div>
+            <div class="grid grid-cols-12 text-[11px] text-slate-400 pb-1 border-b border-slate-800 mono">
+              <div class="col-span-5">Account</div>
+              <div class="col-span-3">Line Memo</div>
+              <div class="col-span-2 text-right">Debit</div>
+              <div class="col-span-2 text-right">Credit</div>
+            </div>
+            ${tx.splits.map(s => `
+              <div class="grid grid-cols-12 text-[11px] py-1 border-b border-slate-900/80 mono">
+                <div class="col-span-5 text-slate-200">${s.account}</div>
+                <div class="col-span-3 text-slate-400 truncate pr-2">${s.desc}</div>
+                <div class="col-span-2 text-right text-emerald-300">${s.dr ? fmtMoney(s.dr, c.currency) : '—'}</div>
+                <div class="col-span-2 text-right text-sky-300">${s.cr ? fmtMoney(s.cr, c.currency) : '—'}</div>
+              </div>
+            `).join('')}
+          </div>
+        ` : '';
+
+        return `
+          <div class="card rounded-2xl p-4 sm:p-5 space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="mono text-xs font-bold text-white">${tx.txId}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-800 text-[11px] text-slate-300">${c.name} (${c.platform})</span>
+                  ${statusBadge(tx.status)}
+                  <span class="px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 mono text-[11px]">${tx.ruleId} · ${tx.baseConfidence}%</span>
+                </div>
+                <div class="text-sm font-semibold text-white">
+                  ${tx.counterparty}
+                  <span class="text-xs font-normal text-slate-400 mono ml-2">${tx.date} · Ref: ${tx.ref || '(blank)'}</span>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-lg font-extrabold mono ${tx.direction === 'INFLOW' ? 'text-emerald-400' : 'text-slate-100'}">
+                  ${tx.direction === 'INFLOW' ? '+' : '-'}${fmtMoney(tx.amount, c.currency)}
+                </div>
+                <div class="text-[11px] text-slate-400">${tx.matchedDocs.length ? 'Matched: ' + tx.matchedDocs.join(', ') : 'Unmatched'}</div>
+              </div>
+            </div>
+
+            <p class="text-xs text-slate-300 bg-slate-900/70 border border-slate-800/80 rounded-xl p-3">${tx.explanation}</p>
+            ${splitsHtml}
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <div class="text-[11px] text-slate-400 mono">Rule: ${tx.ruleName}</div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="inspectApiPayload('${tx.txId}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 mono">
+                  { } Official ${c.platform} Payload
+                </button>
+                ${tx.status === 'QUEUED_APPROVAL' ? `
+                  <button onclick="approveTransaction('${tx.txId}')" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition">
+                    ✓ 1-Click Approve &amp; Post
+                  </button>
+                  <button onclick="rejectToException('${tx.txId}')" class="px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/40 text-rose-300 font-semibold text-xs">
+                    ✗ Send to Exceptions
+                  </button>
+                ` : ''}
+                ${tx.status === 'EXCEPTION' ? `
+                  <button onclick="switchTab('exceptions')" class="px-3 py-1.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-amber-300 font-semibold text-xs">
+                    Review in Exceptions Sheet →
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderExceptions() {
+      const cid = getFilteredClientId();
+      const excs = state.transactions.filter(t => t.status === 'EXCEPTION' && (cid === 'ALL' || t.clientId === cid));
+      const tbody = document.getElementById('exceptionsTableBody');
+      if (!excs.length) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-emerald-400 font-semibold">🎉 Zero open exceptions for the selected client scope! Ready for month-end close.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = excs.map(tx => {
+        const c = state.clients.find(x => x.id === tx.clientId);
+        return `
+          <tr class="align-top hover:bg-slate-900/50">
+            <td class="py-3.5 pr-3">
+              <div class="font-bold text-white">${c.name}</div>
+              <div class="text-[11px] text-slate-400 mono">${c.platform} · ${tx.txId} · ${tx.date}</div>
+            </td>
+            <td class="py-3.5 px-3">
+              <div class="text-slate-200 font-medium">${tx.counterparty}</div>
+              <div class="text-[11px] text-slate-400 mono">Ref: ${tx.ref || '(blank)'}</div>
+            </td>
+            <td class="py-3.5 px-3 text-right mono font-bold ${tx.direction === 'INFLOW' ? 'text-emerald-300' : 'text-rose-300'}">
+              ${tx.direction === 'INFLOW' ? '+' : '-'}${fmtMoney(tx.amount, c.currency)}
+            </td>
+            <td class="py-3.5 px-3 max-w-sm">
+              <span class="inline-block px-2 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 mono text-[10px] font-bold mb-1">${tx.exceptionCode || 'MANUAL_REVIEW'}</span>
+              <div class="text-slate-300 leading-relaxed">${tx.explanation}</div>
+            </td>
+            <td class="py-3.5 px-3">
+              <textarea rows="2" onchange="updateReviewerNote('${tx.txId}', this.value)" class="w-full rounded-lg bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-emerald-500" placeholder="Add reviewer note...">${tx.reviewerNotes || ''}</textarea>
+            </td>
+            <td class="py-3.5 pl-3 text-right">
+              <button onclick="resolveException('${tx.txId}')" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition whitespace-nowrap">
+                ✓ Mark Resolved
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAudit() {
+      const cid = getFilteredClientId();
+      const rows = state.auditLog.filter(r => cid === 'ALL' || r.clientId === cid);
+      document.getElementById('auditTableBody').innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-900/50">
+          <td class="py-2.5 pr-3 mono text-[11px] text-slate-400 whitespace-nowrap">${r.ts}</td>
+          <td class="py-2.5 px-3 text-white font-medium">${r.clientName} <span class="text-slate-400 mono">(${r.platform})</span></td>
+          <td class="py-2.5 px-3 mono text-slate-200">${r.txId}</td>
+          <td class="py-2.5 px-3">${statusBadge(r.action)}</td>
+          <td class="py-2.5 px-3 mono text-[11px] text-indigo-300">${r.ruleId}</td>
+          <td class="py-2.5 px-3 text-slate-300">${r.matchedDocs}</td>
+          <td class="py-2.5 px-3 font-semibold ${r.actor.startsWith('engine') ? 'text-slate-300 mono' : 'text-emerald-300'}">${r.actor}</td>
+          <td class="py-2.5 px-3 text-slate-400 max-w-[200px] truncate" title="${r.notes}">${r.notes}</td>
+          <td class="py-2.5 pl-3 text-right mono text-[11px] text-emerald-400">${r.hash}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderRules() {
+      document.getElementById('inpAutoPost').value = state.rules.autoPostMin;
+      document.getElementById('inpQueueFloor').value = state.rules.queueFloor;
+      document.getElementById('inpDateWin').value = state.rules.exactDateWindow;
+      document.getElementById('inpFxCap').value = state.rules.fxVarianceCap;
+      syncRuleLabels();
+      document.getElementById('aliasChips').innerHTML = Object.entries(state.rules.aliases).map(([k, v]) => `
+        <span class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[11px] mono text-slate-200">
+          <span class="text-amber-300">${k}</span> → <span class="text-emerald-300">${v}</span>
+        </span>
+      `).join('');
+    }
+
+    function renderHealth() {
+      const el = document.getElementById('alertsList');
+      if (!state.alerts.length) {
+        el.innerHTML = `<div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">✓ All API connections healthy. Zero active alerts.</div>`;
+        return;
+      }
+      el.innerHTML = state.alerts.map(a => {
+        const slackJson = JSON.stringify({
+          channel: '#accounting-reconciliation-alerts',
+          severity: a.severity,
+          client: `${a.clientName} (${a.platform})`,
+          code: a.code,
+          message: a.message,
+          remediation: a.action,
+          timestamp: a.timestamp
+        }, null, 2);
+        return `
+          <div class="p-4 rounded-xl border ${a.severity === 'CRITICAL' ? 'bg-rose-500/10 border-rose-500/40' : 'bg-amber-500/10 border-amber-500/35'} space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 text-xs">
+                <span class="px-2 py-0.5 rounded font-bold mono ${a.severity === 'CRITICAL' ? 'bg-rose-500 text-white' : 'bg-amber-400 text-slate-950'}">${a.severity}</span>
+                <span class="font-bold text-white">${a.clientName} (${a.platform})</span>
+                <span class="mono text-slate-400">${a.code}</span>
+              </div>
+              <span class="text-[11px] mono text-slate-400">${a.timestamp}</span>
+            </div>
+            <p class="text-xs text-slate-200">${a.message}</p>
+            <p class="text-xs text-emerald-300">Recommended Action: ${a.action}</p>
+            <details class="text-[11px]">
+              <summary class="cursor-pointer text-slate-400 hover:text-white mono">Inspect Dispatched Slack / Email Webhook Payload</summary>
+              <pre class="mt-2 p-3 rounded-lg bg-slate-950 border border-slate-800 text-emerald-300 mono overflow-x-auto">${slackJson}</pre>
+            </details>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function syncRuleLabels() {
+      document.getElementById('valAutoPost').textContent = document.getElementById('inpAutoPost').value + '%';
+      document.getElementById('valQueueFloor').textContent = document.getElementById('inpQueueFloor').value + '%';
+      document.getElementById('valDateWin').textContent = '±' + document.getElementById('inpDateWin').value + ' days';
+      document.getElementById('valFxCap').textContent = parseFloat(document.getElementById('inpFxCap').value).toFixed(1) + '%';
+    }
+
+    function addVendorAlias() {
+      const raw = document.getElementById('newAliasRaw').value.trim().toUpperCase();
+      const canon = document.getElementById('newAliasCanon').value.trim();
+      if (!raw || !canon) return;
+      state.rules.aliases[raw] = canon;
+      document.getElementById('newAliasRaw').value = '';
+      document.getElementById('newAliasCanon').value = '';
+      renderRules();
+    }
+
+    function resetDefaultRules() {
+      state.rules.autoPostMin = 95;
+      state.rules.queueFloor = 75;
+      state.rules.exactDateWindow = 3;
+      state.rules.fxVarianceCap = 1.5;
+      renderRules();
+      applyRulesAndRerun();
+    }
+
+    function applyRulesAndRerun() {
+      state.rules.autoPostMin = parseInt(document.getElementById('inpAutoPost').value, 10);
+      state.rules.queueFloor = parseInt(document.getElementById('inpQueueFloor').value, 10);
+      state.rules.exactDateWindow = parseInt(document.getElementById('inpDateWin').value, 10);
+      state.rules.fxVarianceCap = parseFloat(document.getElementById('inpFxCap').value);
+
+      state.transactions.forEach(tx => {
+        if (tx.humanOverride) return;
+        const c = state.clients.find(x => x.id === tx.clientId);
+        if (tx.exceptionCode) {
+          tx.status = 'EXCEPTION';
+          return;
+        }
+        let conf = tx.baseConfidence;
+        if (tx.ruleId === 'R4_FUZZY_DATE_VENDOR' && tx.dateGap <= state.rules.exactDateWindow) {
+          conf = 96;
+        }
+        if (tx.ruleId === 'R4_FX_OR_WIRE_VARIANCE' && tx.variancePct > state.rules.fxVarianceCap) {
+          tx.status = 'EXCEPTION';
+          tx.exceptionCode = 'FX_VARIANCE_EXCEEDS_CAP';
+          return;
+        }
+        if (conf >= state.rules.autoPostMin && c.autoPost) {
+          tx.status = 'AUTO_POSTED';
+        } else if (conf >= state.rules.queueFloor) {
+          tx.status = 'QUEUED_APPROVAL';
+        } else {
+          tx.status = 'EXCEPTION';
+        }
+      });
+      runAllReconciliation(true);
+    }
+
+    function runAllReconciliation(fromRules = false) {
+      const now = new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC';
+      state.clients.forEach(c => { if (c.healthy) c.lastRun = now; });
+      const sampleClient = state.clients[0];
+      const sampleTx = state.transactions[0];
+      appendAudit(sampleClient, sampleTx, 'AUTO_POSTED', fromRules ? 'engine:rules-updated' : 'engine:manual-run', `Re-evaluated ${state.transactions.length} lines (Auto ≥ ${state.rules.autoPostMin}%, Queue ≥ ${state.rules.queueFloor}%)`);
+      renderAll();
+    }
+
+    function approveTransaction(txId) {
+      const tx = state.transactions.find(t => t.txId === txId);
+      const c = state.clients.find(x => x.id === tx.clientId);
+      const reviewer = document.getElementById('reviewerSelect').value;
+      tx.status = 'APPROVED';
+      tx.humanOverride = 'APPROVED';
+      appendAudit(c, tx, 'APPROVED', reviewer, '1-Click approved & queued for official API post');
+      renderAll();
+    }
+
+    function rejectToException(txId) {
+      const tx = state.transactions.find(t => t.txId === txId);
+      const c = state.clients.find(x => x.id === tx.clientId);
+      const reviewer = document.getElementById('reviewerSelect').value;
+      tx.status = 'EXCEPTION';
+      tx.humanOverride = 'EXCEPTION';
+      tx.exceptionCode = 'REVIEWER_FLAGGED';
+      appendAudit(c, tx, 'EXCEPTION', reviewer, 'Rejected from queue to Exceptions list');
+      renderAll();
+    }
+
+    function approveAllQueued() {
+      const cid = getFilteredClientId();
+      const reviewer = document.getElementById('reviewerSelect').value;
+      state.transactions.forEach(tx => {
+        if (tx.status === 'QUEUED_APPROVAL' && (cid === 'ALL' || tx.clientId === cid)) {
+          const c = state.clients.find(x => x.id === tx.clientId);
+          tx.status = 'APPROVED';
+          tx.humanOverride = 'APPROVED';
+          appendAudit(c, tx, 'APPROVED', reviewer, 'Bulk 1-click approval');
+        }
+      });
+      renderAll();
+    }
+
+    function updateReviewerNote(txId, value) {
+      const tx = state.transactions.find(t => t.txId === txId);
+      if (tx) tx.reviewerNotes = value;
+    }
+
+    function resolveException(txId) {
+      const tx = state.transactions.find(t => t.txId === txId);
+      const c = state.clients.find(x => x.id === tx.clientId);
+      const reviewer = document.getElementById('reviewerSelect').value;
+      tx.status = 'APPROVED';
+      tx.humanOverride = 'APPROVED';
+      appendAudit(c, tx, 'APPROVED', reviewer, tx.reviewerNotes || 'Resolved manually from Exceptions sheet');
+      renderAll();
+    }
+
+    function verifyAuditChain() {
+      alert(`SHA-256 Audit Chain Verified ✓\n\nAll ${state.auditLog.length} append-only records match their predecessor hashes with zero tampering detected.`);
+    }
+
+    function simulateApiFailure() {
+      const baltic = state.clients.find(c => c.id === 'cli_baltic');
+      if (baltic) baltic.healthy = false;
+      if (!state.alerts.some(a => a.code === 'OAUTH_TOKEN_REVOKED')) {
+        state.alerts.unshift({
+          id: 'ALT-BS-401',
+          severity: 'CRITICAL',
+          clientId: 'cli_baltic',
+          clientName: 'Baltic SaaS Studio GmbH',
+          platform: 'XERO',
+          code: 'OAUTH_TOKEN_REVOKED',
+          message: 'Xero API v2 returned HTTP 401 Unauthorized (refresh token revoked by tenant admin). Automated run aborted cleanly with zero partial writes.',
+          action: 'Click Reconnect Xero OAuth2 for tenant f921c8e4-301b-42a9-b811 and re-run.',
+          timestamp: new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC',
+          simulated: true
+        });
+      }
+      renderAll();
+      switchTab('health');
+    }
+
+    function clearSimulatedAlerts() {
+      state.clients.forEach(c => c.healthy = true);
+      state.alerts = state.alerts.filter(a => !a.simulated);
+      renderAll();
+    }
+
+    function openAddClientModal() {
+      const m = document.getElementById('addClientModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeAddClientModal() {
+      const m = document.getElementById('addClientModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function submitNewClient() {
+      const name = document.getElementById('newClientName').value.trim();
+      if (!name) return alert('Enter a client legal name.');
+      const platform = document.getElementById('newClientPlatform').value;
+      const currency = document.getElementById('newClientCurrency').value;
+      const bankCode = document.getElementById('newClientBank').value.trim() || '1010';
+      const clearingCode = document.getElementById('newClientClearing').value.trim() || '1080';
+      const autoPost = document.getElementById('newClientAutoPost').checked;
+      const id = 'cli_' + Date.now();
+      const newClient = {
+        id, name, platform, currency,
+        tenantId: platform === 'QBO' ? '91303568' + String(Math.floor(10000000 + Math.random() * 89999999)) : 'c81a9f20-41d2-4a88-9012',
+        bankCode, clearingCode, tokenDays: 90, healthy: true, autoPost,
+        lastRun: new Date().toISOString().replace('T', ' ').slice(0, 16) + ' UTC'
+      };
+      state.clients.push(newClient);
+      const demoTx = {
+        txId: 'BTX-NEW-' + String(state.transactions.length + 1),
+        clientId: id, date: '2026-12-22', direction: 'INFLOW', amount: 4250.00,
+        counterparty: 'STRIPE TRANSFER ONBOARD', ref: 'INV-1001',
+        ruleId: 'R3_PAYOUT_CLEARING', ruleName: 'Stripe Net-of-Fee Payout Clearing', baseConfidence: 97, dateGap: 1, variancePct: 0,
+        matchedDocs: ['STR-INIT-1001'], exceptionCode: null, status: autoPost ? 'AUTO_POSTED' : 'QUEUED_APPROVAL',
+        humanOverride: null, reviewerNotes: '',
+        explanation: `Initial onboarding sync pulled bank feed & matched net payout against clearing account ${clearingCode}.`,
+        splits: [
+          { account: `${bankCode} Operating Bank`, dr: 4250.00, cr: 0, desc: 'Stripe net deposit' },
+          { account: '6120 Merchant Fees', dr: 125.00, cr: 0, desc: 'Stripe processing fee (2.86%)' },
+          { account: `${clearingCode} Stripe Clearing`, dr: 0, cr: 4375.00, desc: 'Clear initial batch' }
+        ]
+      };
+      state.transactions.unshift(demoTx);
+      appendAudit(newClient, demoTx, demoTx.status, document.getElementById('reviewerSelect').value, 'No-code client onboarded via OAuth2');
+      document.getElementById('newClientName').value = '';
+      closeAddClientModal();
+      populateClientFilter();
+      renderAll();
+    }
+
+    function inspectApiPayload(txId) {
+      const tx = state.transactions.find(t => t.txId === txId);
+      const c = state.clients.find(x => x.id === tx.clientId);
+      document.getElementById('payloadTitle').textContent = `${c.platform === 'QBO' ? 'QuickBooks Online API v3' : 'Xero Accounting API v2.0'} — ${tx.txId}`;
+      document.getElementById('payloadSubtitle').textContent = `${c.name} · Tenant ${c.tenantId} · Rule ${tx.ruleId}`;
+
+      let payload;
+      if (c.platform === 'QBO') {
+        payload = tx.splits.length ? {
+          method: 'POST',
+          endpoint: `https://quickbooks.api.intuit.com/v3/company/${c.tenantId}/journalentry?minorversion=75`,
+          body: {
+            TxnDate: tx.date,
+            PrivateNote: `Auto-reconciled by ${tx.ruleId} | bank_tx=${tx.txId}`,
+            Line: tx.splits.map((s, idx) => ({
+              Id: String(idx + 1),
+              Description: s.desc,
+              Amount: s.dr || s.cr,
+              DetailType: 'JournalEntryLineDetail',
+              JournalEntryLineDetail: { PostingType: s.dr ? 'Debit' : 'Credit', AccountRef: { name: s.account } }
+            }))
+          }
+        } : {
+          method: 'POST',
+          endpoint: `https://quickbooks.api.intuit.com/v3/company/${c.tenantId}/payment?minorversion=75`,
+          body: {
+            TxnDate: tx.date,
+            TotalAmt: tx.amount,
+            PrivateNote: `Matched by ${tx.ruleId} (${tx.baseConfidence}%) | bank_tx=${tx.txId}`,
+            Line: tx.matchedDocs.map(d => ({ LinkedTxn: [{ TxnId: d, TxnType: tx.direction === 'INFLOW' ? 'Invoice' : 'Bill' }] }))
+          }
+        };
+      } else {
+        payload = tx.splits.length ? {
+          method: 'POST',
+          endpoint: 'https://api.xero.com/api.xro/2.0/ManualJournals',
+          headers: { 'Xero-tenant-id': c.tenantId },
+          body: {
+            Narration: `Clearing payout reconciliation (${tx.ruleId}) | bank_tx=${tx.txId}`,
+            Date: tx.date,
+            Status: 'POSTED',
+            JournalLines: tx.splits.map(s => ({
+              Description: s.desc,
+              LineAmount: s.dr ? s.dr : -s.cr,
+              AccountCode: s.account.split(' ')[0]
+            }))
+          }
+        } : {
+          method: 'PUT',
+          endpoint: 'https://api.xero.com/api.xro/2.0/Payments',
+          headers: { 'Xero-tenant-id': c.tenantId },
+          body: {
+            Payments: tx.matchedDocs.map(d => ({
+              Invoice: { InvoiceNumber: d.split(' ')[0] },
+              Account: { Code: c.bankCode },
+              Date: tx.date,
+              Reference: `AutoMatch ${tx.ruleId} | ${tx.txId}`
+            }))
+          }
+        };
+      }
+      document.getElementById('payloadCode').textContent = JSON.stringify(payload, null, 2);
+      const m = document.getElementById('payloadModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closePayloadModal() {
+      const m = document.getElementById('payloadModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function exportExceptionsCSV() {
+      const cid = getFilteredClientId();
+      const excs = state.transactions.filter(t => t.status === 'EXCEPTION' && (cid === 'ALL' || t.clientId === cid));
+      const rows = [
+        ['Client', 'Platform', 'Bank Tx ID', 'Date', 'Direction', 'Counterparty', 'Amount', 'Currency', 'Reference', 'Exception Code', 'Why It Did Not Match', 'Reviewer Notes']
+      ];
+      excs.forEach(tx => {
+        const c = state.clients.find(x => x.id === tx.clientId);
+        rows.push([c.name, c.platform, tx.txId, tx.date, tx.direction, tx.counterparty, tx.amount.toFixed(2), c.currency, tx.ref, tx.exceptionCode || 'REVIEW', tx.explanation, tx.reviewerNotes || '']);
+      });
+      const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `exceptions_${cid}_${new Date().toISOString().slice(0, 10)}.csv`;
+      a.click();
+    }
+
+    function downloadRulesJson() {
+      const blob = new Blob([JSON.stringify(state.rules, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'rules_config.json';
+      a.click();
+    }
+
+    function openClientWorkbench(clientId) {
+      document.getElementById('clientFilter').value = clientId;
+      switchTab('workbench');
+    }
+
+    function setStatusFilter(sf) {
+      state.statusFilter = sf;
+      document.querySelectorAll('.sf-btn').forEach(btn => {
+        const active = btn.dataset.sf === sf;
+        btn.className = `sf-btn px-3 py-1.5 rounded-lg text-xs transition ${active ? 'bg-emerald-500 text-slate-950 font-bold' : 'bg-slate-900 border border-slate-800 text-slate-300 hover:border-slate-600'}`;
+      });
+      renderWorkbench();
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['tracker', 'workbench', 'exceptions', 'audit', 'rules', 'health'].forEach(t => {
+        document.getElementById(`panel-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('#tabBar button').forEach(btn => {
+        btn.classList.toggle('tab-btn-active', btn.dataset.tab === tab);
+      });
+      renderCurrentTab();
+    }
+
+    function renderCurrentTab() {
+      if (state.activeTab === 'tracker') renderTracker();
+      if (state.activeTab === 'workbench') renderWorkbench();
+      if (state.activeTab === 'exceptions') renderExceptions();
+      if (state.activeTab === 'audit') renderAudit();
+      if (state.activeTab === 'rules') renderRules();
+      if (state.activeTab === 'health') renderHealth();
+    }
+
+    function renderAll() {
+      renderAlertBanner();
+      renderKPIs();
+      renderCurrentTab();
+    }
+
+    // Initialize
+    seedInitialAudit();
+    populateClientFilter();
+    switchTab('tracker');
+    renderAll();
+  </script>
+</body>
+</html>

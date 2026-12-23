@@ -1,0 +1,34 @@
+{
+  "version": "1.0.0",
+  "updated_by": "Accounting Ops Team",
+  "thresholds": {
+    "auto_post_min_confidence": 0.95,
+    "approval_queue_min_confidence": 0.75,
+    "exact_date_window_days": 3,
+    "fuzzy_date_window_days": 7,
+    "amount_tolerance_abs": 0.01,
+    "fx_variance_tolerance_pct": 0.015,
+    "multi_invoice_max_items": 5,
+    "multi_invoice_date_window_days": 45,
+    "vendor_fuzzy_min_similarity": 0.72,
+    "payout_fee_min_pct": 0.01,
+    "payout_fee_max_pct": 0.065
+  },
+  "vendor_aliases": {
+    "amzn mktp": "Amazon Business",
+    "amazon web svcs": "Amazon Web Services",
+    "aws emea": "Amazon Web Services",
+    "stripe transfer": "Stripe",
+    "shopify payments": "Shopify",
+    "goog *workspace": "Google Workspace",
+    "dhl express pl": "DHL Express",
+    "fedex freight": "FedEx",
+    "mckesson med": "McKesson Medical-Surgical"
+  },
+  "alerts": {
+    "slack_webhook_enabled": true,
+    "email_digest_enabled": true,
+    "alert_on_oauth_expiry_days": 7,
+    "alert_on_clearing_residual_gt": 0.05
+  }
+}
