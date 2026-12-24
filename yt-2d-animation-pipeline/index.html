@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hinglish 2D YouTube Animation Pipeline — Nano Banana + Claude Code MVP</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #060911; color: #F8FAFC; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .glass { background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(12px); border: 1px solid rgba(51, 65, 85, 0.65); }
+    .comic-border { border: 2px solid rgba(250, 204, 21, 0.45); box-shadow: 0 12px 40px -12px rgba(250, 204, 21, 0.16); }
+    .tab-active { background: rgba(250, 204, 21, 0.14); border-color: rgba(250, 204, 21, 0.7); color: #FDE047; }
+    input[type="range"] { accent-color: #FACC15; }
+  </style>
+</head>
+<body class="min-h-screen selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- Sticky Top Bar -->
+  <header class="border-b border-slate-800/80 bg-slate-950/90 sticky top-0 z-50 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <a href="../" class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-indigo-600 flex items-center justify-center font-extrabold text-slate-950 text-sm hover:scale-105 transition">AK</a>
+        <div>
+          <div class="font-bold text-sm sm:text-base text-white tracking-tight">Hinglish 2D Business Explainer Pipeline</div>
+          <div class="text-[11px] text-slate-400 mono">Nano Banana Character Lock • Claude Code Motion • Automated Charts &amp; Captions</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 text-xs">
+        <a href="#demo" class="px-3 py-1.5 rounded-lg bg-amber-400/15 text-amber-300 border border-amber-400/30 hover:bg-amber-400/25 transition font-semibold">Live 15s Demo</a>
+        <a href="#pipeline" class="px-3 py-1.5 rounded-lg bg-slate-900 text-slate-200 border border-slate-700 hover:border-slate-500 transition">Pipeline</a>
+        <a href="#calculator" class="px-3 py-1.5 rounded-lg bg-slate-900 text-slate-200 border border-slate-700 hover:border-slate-500 transition">Cost Calculator</a>
+        <a href="../" class="px-3 py-1.5 rounded-lg bg-slate-900 text-slate-400 border border-slate-800 hover:text-white transition mono">← Hub</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-14">
+
+    <!-- Hero + Live Video Player -->
+    <section id="demo" class="grid lg:grid-cols-12 gap-8 items-start">
+      <div class="lg:col-span-5 space-y-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/35 text-amber-300 text-xs font-semibold mono">
+          LIVE PROOF-OF-CONCEPT • BUILT FOR INDIAN BUSINESS YOUTUBE
+        </div>
+        <h1 class="text-3xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+          Low-Cost 2D Comic Animation Engine for <span class="text-amber-400">Hinglish</span> Storytelling
+        </h1>
+        <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+          Inspired by <strong>BizLeak</strong>, <strong>TheMoneyStoryMedia</strong>, and <strong>SaanjhExplanation</strong>. Instead of expensive frame-by-frame AI video generation, this pipeline locks your character in <strong>Nano Banana</strong> once, extracts reusable pose sprites, and drives camera motion, animated business charts, Hinglish word-sync captions, and ducked audio programmatically via <strong>Claude Code + Python/FFmpeg</strong>.
+        </p>
+
+        <!-- Key Stats -->
+        <div class="grid grid-cols-2 gap-3 pt-1">
+          <div class="glass rounded-xl p-3.5">
+            <div class="text-[11px] text-slate-400 mono uppercase">AI Credits / 9-Min Video</div>
+            <div class="text-xl font-extrabold text-emerald-400 mt-0.5">$3.50 - $6.00</div>
+            <div class="text-[11px] text-slate-400">vs $65+ with full AI video</div>
+          </div>
+          <div class="glass rounded-xl p-3.5">
+            <div class="text-[11px] text-slate-400 mono uppercase">Character Consistency</div>
+            <div class="text-xl font-extrabold text-amber-300 mt-0.5">100% Locked</div>
+            <div class="text-[11px] text-slate-400">Nano Banana Sheet + Cutouts</div>
+          </div>
+          <div class="glass rounded-xl p-3.5">
+            <div class="text-[11px] text-slate-400 mono uppercase">Turnaround Time</div>
+            <div class="text-xl font-extrabold text-sky-400 mt-0.5">24 - 36 hrs</div>
+            <div class="text-[11px] text-slate-400">2-3 long-form videos / week</div>
+          </div>
+          <div class="glass rounded-xl p-3.5">
+            <div class="text-[11px] text-slate-400 mono uppercase">Audio Mastering</div>
+            <div class="text-xl font-extrabold text-purple-300 mt-0.5">-14 LUFS</div>
+            <div class="text-[11px] text-slate-400">Auto-ducked BGM + SFX</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Video Player Card -->
+      <div class="lg:col-span-7 glass comic-border rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-red-500 animate-pulse"></span>
+            <span class="text-xs font-bold text-white uppercase tracking-wider mono">Rendered Output: zepto_demo_15s.mp4 (1280x720 • 30fps)</span>
+          </div>
+          <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/30 mono">Hinglish VO + BGM</span>
+        </div>
+
+        <div class="rounded-xl overflow-hidden bg-slate-950 border border-slate-800 relative">
+          <video id="demoVideo" controls playsinline preload="metadata" poster="./assets/zepto_demo_poster.jpg" class="w-full aspect-video object-cover">
+            <source src="./assets/zepto_demo_15s.mp4" type="video/mp4" />
+            Your browser does not support HTML5 video.
+          </video>
+        </div>
+
+        <!-- Chapter Jump Buttons -->
+        <div class="grid sm:grid-cols-3 gap-2.5">
+          <button onclick="jumpTo(0.2)" class="text-left p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 hover:border-amber-400/60 transition">
+            <div class="text-[11px] text-amber-400 mono font-bold">00:00 - 00:05</div>
+            <div class="text-xs font-semibold text-white mt-0.5">Scene 1: Mumbai Hook</div>
+            <div class="text-[11px] text-slate-400">Nano Banana art + Ken Burns + 10:00 timer</div>
+          </button>
+          <button onclick="jumpTo(5.6)" class="text-left p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 hover:border-purple-400/60 transition">
+            <div class="text-[11px] text-purple-300 mono font-bold">00:05 - 00:10</div>
+            <div class="text-xs font-semibold text-white mt-0.5">Scene 2: Dark Store Map</div>
+            <div class="text-[11px] text-slate-400">Comic wipe + cutout sprite + radar hubs</div>
+          </button>
+          <button onclick="jumpTo(10.4)" class="text-left p-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 hover:border-sky-400/60 transition">
+            <div class="text-[11px] text-sky-300 mono font-bold">00:10 - 00:15</div>
+            <div class="text-xs font-semibold text-white mt-0.5">Scene 3: $5B Valuation Chart</div>
+            <div class="text-[11px] text-slate-400">Pointing sprite + live animated growth curve</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Character Consistency Proof -->
+    <section class="space-y-5">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div class="text-xs font-semibold text-amber-400 mono uppercase tracking-wider mb-1">Character Continuity Proof</div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-white">One Nano Banana Model Sheet -> Infinite Animated Scenes</h2>
+        </div>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-xl">
+          Instead of regenerating the character from scratch every 4 seconds (which causes face drift and burns credits), we generate a master sheet once, auto-extract clean RGBA sprites via ink-boundary flood-fill, and reuse them across charts, maps, and reaction cutaways.
+        </p>
+      </div>
+
+      <div class="grid md:grid-cols-4 gap-4">
+        <div class="glass rounded-2xl p-3 space-y-2.5 md:col-span-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-amber-300 mono">MASTER REFERENCE SHEET</span>
+            <span class="text-slate-400 mono">Nano Banana</span>
+          </div>
+          <img src="./assets/character_sheet.jpg" alt="Nano Banana Character Sheet - Aarav" class="w-full rounded-xl border border-slate-800 object-cover aspect-video" />
+          <p class="text-xs text-slate-300">Locked identity: olive zip hoodie, white tee, round black glasses, tousled hair. 3 full-body poses + 3 reaction heads ready for instant programmatic animation.</p>
+        </div>
+
+        <div class="glass rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-sky-300 mono">SCENE 1 • HOOK</span>
+            <span class="text-slate-400 mono">Full AI Scene</span>
+          </div>
+          <img src="./assets/scene1_hook.jpg" alt="Scene 1 Mumbai Hook" class="w-full rounded-xl border border-slate-800 object-cover aspect-video" />
+          <p class="text-xs text-slate-400">Hero establishing shot generated with the locked character prompt, animated with smooth Ken Burns zoom + live stopwatch widget.</p>
+        </div>
+
+        <div class="glass rounded-2xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-purple-300 mono">SCENE 2 &amp; 3 • DATA</span>
+            <span class="text-slate-400 mono">Cutout + Code</span>
+          </div>
+          <img src="./assets/zepto_demo_poster.jpg" alt="Scene 3 Animated Chart Composite" class="w-full rounded-xl border border-slate-800 object-cover aspect-video" />
+          <p class="text-xs text-slate-400">Zero-cost programmatic compositing: extracted sprite + halftone board + dynamic Python/FFmpeg chart &amp; Hinglish captions.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive 5-Stage Pipeline Architecture -->
+    <section id="pipeline" class="space-y-6">
+      <div>
+        <div class="text-xs font-semibold text-sky-400 mono uppercase tracking-wider mb-1">End-to-End Automation Architecture</div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">Interactive 5-Stage Production Pipeline</h2>
+        <p class="text-sm text-slate-400 mt-1">Click any stage below to inspect the exact tools, inputs, and Claude Code artifacts used to build the video above.</p>
+      </div>
+
+      <!-- Stage Tabs -->
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5" id="stageTabs">
+        <button data-stage="0" class="stage-btn tab-active text-left p-3.5 rounded-xl border border-slate-700/80 transition">
+          <div class="text-[11px] mono font-bold opacity-80">STAGE 01</div>
+          <div class="text-xs sm:text-sm font-bold mt-0.5">Script &amp; VO</div>
+        </button>
+        <button data-stage="1" class="stage-btn bg-slate-900/80 text-slate-300 hover:text-white text-left p-3.5 rounded-xl border border-slate-800 transition">
+          <div class="text-[11px] mono font-bold opacity-70">STAGE 02</div>
+          <div class="text-xs sm:text-sm font-bold mt-0.5">Whisper Sync</div>
+        </button>
+        <button data-stage="2" class="stage-btn bg-slate-900/80 text-slate-300 hover:text-white text-left p-3.5 rounded-xl border border-slate-800 transition">
+          <div class="text-[11px] mono font-bold opacity-70">STAGE 03</div>
+          <div class="text-xs sm:text-sm font-bold mt-0.5">Nano Banana</div>
+        </button>
+        <button data-stage="3" class="stage-btn bg-slate-900/80 text-slate-300 hover:text-white text-left p-3.5 rounded-xl border border-slate-800 transition">
+          <div class="text-[11px] mono font-bold opacity-70">STAGE 04</div>
+          <div class="text-xs sm:text-sm font-bold mt-0.5">Claude Code Motion</div>
+        </button>
+        <button data-stage="4" class="stage-btn bg-slate-900/80 text-slate-300 hover:text-white text-left p-3.5 rounded-xl border border-slate-800 transition">
+          <div class="text-[11px] mono font-bold opacity-70">STAGE 05</div>
+          <div class="text-xs sm:text-sm font-bold mt-0.5">FFmpeg Master</div>
+        </button>
+      </div>
+
+      <!-- Stage Detail Panel -->
+      <div class="glass rounded-2xl p-6 grid lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 space-y-3" id="stageInfo"></div>
+        <div class="lg:col-span-7">
+          <div class="rounded-xl bg-slate-950 border border-slate-800 overflow-hidden">
+            <div class="px-4 py-2 border-b border-slate-800 flex items-center justify-between text-[11px] text-slate-400 mono">
+              <span id="stageCodeTitle">manifest.json</span>
+              <span class="text-emerald-400">REAL ARTIFACT FROM THIS DEMO</span>
+            </div>
+            <pre id="stageCode" class="p-4 text-xs text-slate-200 mono overflow-x-auto leading-relaxed"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Low-Cost Calculator -->
+    <section id="calculator" class="space-y-6">
+      <div>
+        <div class="text-xs font-semibold text-emerald-400 mono uppercase tracking-wider mb-1">Transparent Unit Economics</div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-white">8-10 Min Long-Form Video Cost &amp; Turnaround Calculator</h2>
+        <p class="text-sm text-slate-400 mt-1">Adjust video length, custom Nano Banana scenes, and animated charts to see real API credit costs vs. production labor.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-6">
+        <!-- Controls -->
+        <div class="lg:col-span-6 glass rounded-2xl p-6 space-y-6">
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm">
+              <label class="font-semibold text-slate-200">Video Length (Minutes)</label>
+              <span class="mono font-bold text-amber-400" id="lblMinutes">9 min</span>
+            </div>
+            <input type="range" id="inMinutes" min="5" max="15" value="9" class="w-full" />
+            <div class="flex justify-between text-[11px] text-slate-500 mono"><span>5 min</span><span>8-10 min sweet spot</span><span>15 min</span></div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm">
+              <label class="font-semibold text-slate-200">Custom Nano Banana Key Scenes</label>
+              <span class="mono font-bold text-amber-400" id="lblScenes">22 scenes</span>
+            </div>
+            <input type="range" id="inScenes" min="10" max="45" value="22" class="w-full" />
+            <div class="text-[11px] text-slate-400">Remaining visual beats reuse locked character cutouts + programmatic backgrounds at $0 API cost.</div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm">
+              <label class="font-semibold text-slate-200">Animated Business Charts &amp; Maps</label>
+              <span class="mono font-bold text-amber-400" id="lblCharts">6 charts</span>
+            </div>
+            <input type="range" id="inCharts" min="2" max="12" value="6" class="w-full" />
+            <div class="text-[11px] text-slate-400">Generated programmatically in Claude Code (revenue curves, market-share bars, city hub maps).</div>
+          </div>
+
+          <div class="space-y-2 pt-2 border-t border-slate-800">
+            <div class="flex justify-between text-sm">
+              <label class="font-semibold text-slate-200">Upwork Hourly Rate (USD/hr)</label>
+              <span class="mono font-bold text-emerald-400" id="lblRate">$15 / hr</span>
+            </div>
+            <input type="range" id="inRate" min="10" max="25" value="15" class="w-full" />
+          </div>
+        </div>
+
+        <!-- Output Breakdown -->
+        <div class="lg:col-span-6 glass comic-border rounded-2xl p-6 flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-300 mono uppercase">Estimated Cost Per Finished Video</span>
+              <span class="text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mono" id="outTurnaround">~28 hrs turnaround</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-4">
+                <div class="text-[11px] text-slate-400 mono uppercase">AI API &amp; Credits Only</div>
+                <div class="text-3xl font-black text-emerald-400 mt-1" id="outApiCost">$4.45</div>
+                <div class="text-[11px] text-slate-400 mt-1">Nano Banana + Whisper + Claude</div>
+              </div>
+              <div class="rounded-xl bg-slate-950/90 border border-slate-800 p-4">
+                <div class="text-[11px] text-slate-400 mono uppercase">Total All-In (Labor + AI)</div>
+                <div class="text-3xl font-black text-amber-400 mt-1" id="outTotalCost">$140</div>
+                <div class="text-[11px] text-slate-400 mt-1" id="outHoursSub">~9.0 hrs pipeline + QC</div>
+              </div>
+            </div>
+
+            <!-- Line Items -->
+            <div class="rounded-xl bg-slate-950/70 border border-slate-800/80 p-4 space-y-2 text-xs">
+              <div class="flex justify-between text-slate-300">
+                <span>Nano Banana (Character Sheet + Key Scenes + Retries)</span>
+                <span class="mono text-white" id="liNano">$1.98</span>
+              </div>
+              <div class="flex justify-between text-slate-300">
+                <span>Whisper Word-Level Alignment (Local / API)</span>
+                <span class="mono text-white" id="liWhisper">$0.05</span>
+              </div>
+              <div class="flex justify-between text-slate-300">
+                <span>Claude Code Scene JSON &amp; Chart Codegen</span>
+                <span class="mono text-white" id="liClaude">$1.80</span>
+              </div>
+              <div class="flex justify-between text-slate-300">
+                <span>Royalty-Free BGM / SFX + FFmpeg Local Render</span>
+                <span class="mono text-emerald-400">$0.00 (Local)</span>
+              </div>
+              <div class="border-t border-slate-800 pt-2 mt-2 flex justify-between font-bold text-slate-100">
+                <span>Production Labor (Direction, Scene Lock, Chart &amp; Visual QC)</span>
+                <span class="mono text-amber-300" id="liLabor">$135.00</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-amber-400/10 border border-amber-400/30 p-3.5 text-xs text-amber-200 leading-relaxed">
+            <strong>Why this beats full AI video tools:</strong> Generating 9 minutes of Kling/Veo clips costs <strong>$60-$110 in raw credits alone</strong> and breaks character consistency every 5 seconds. Our hybrid Nano Banana + Claude Code 2D pipeline cuts AI spend by <strong>92%</strong> and keeps 100% locked art direction.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-800/80 pt-6 pb-10 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-400">
+      <div>Built by <strong class="text-white">Ayman K. | Synndicate AI</strong> — AI Architect &amp; Video Pipeline Producer</div>
+      <div class="flex items-center gap-4 mono">
+        <a href="https://github.com/Dengel88/upwork/tree/main/yt-2d-animation-pipeline/pipeline" target="_blank" class="hover:text-amber-300 transition">View Python Pipeline Source ↗</a>
+        <a href="../" class="hover:text-white transition">All Live Prototypes ↗</a>
+      </div>
+    </footer>
+
+  </main>
+
+  <script>
+    function jumpTo(sec) {
+      const v = document.getElementById('demoVideo');
+      v.currentTime = sec;
+      v.play();
+    }
+
+    const stages = [
+      {
+        title: "Stage 01 — Hinglish Script & Voiceover Ingest",
+        desc: "You drop your Hinglish script and recorded voiceover (.mp3/.wav) into a shared folder. Claude Code splits the narration into 4-6 second visual beats, tagging hook moments, emotional reactions, and data callouts (charts/maps).",
+        bullets: [
+          "Supports native Hinglish (Hindi + English business terms)",
+          "Auto-detects numeric hooks ($200M -> $5B, 10-min, 900+ hubs) for chart triggers",
+          "Zero manual timeline dragging required"
+        ],
+        codeTitle: "input_beats.txt",
+        code: `[00:00 - 00:05] HOOK  | "2021 mein, 19-year-old dropouts ne socha: 10-MINUTE grocery delivery?"
+  -> Visual: Mumbai night desk + stopwatch widget (10:00 countdown)
+
+[00:05 - 00:10] TWIST | "Big giants bole: IMPOSSIBLE hai! Toh unhone banaye HYPER-LOCAL DARK STORES!"
+  -> Visual: Comic diagonal wipe + Aarav cutout + Mumbai 2km radar hubs
+
+[00:10 - 00:15] PAYOFF| "Result? Sirf 3 saal mein, Zepto bana $5 BILLION EMPIRE!"
+  -> Visual: Aarav pointing right + animated $200M -> $5.0B valuation curve`
+      },
+      {
+        title: "Stage 02 — Whisper Word-Level Timestamps",
+        desc: "We run Whisper (or Edge-TTS alignment) on your voiceover to extract exact millisecond start/end timestamps for every phrase and word. This drives both scene cuts and YouTube-style highlighted Hinglish captions.",
+        bullets: [
+          "Millisecond-accurate Hinglish word highlighting",
+          "Automatic silence tightening for crisp YouTube retention pacing",
+          "Exports clean JSON consumed directly by the animation engine"
+        ],
+        codeTitle: "pipeline/script_manifest.json (captions)",
+        code: `"captions": [
+  {
+    "start": 0.08, "end": 5.42,
+    "text": "2021 mein, 19-year-old dropouts ne socha: 10-MINUTE grocery delivery?",
+    "highlight_words": ["2021", "19-year-old", "10-MINUTE"]
+  },
+  {
+    "start": 7.52, "end": 10.22,
+    "text": "Toh unhone banaye HYPER-LOCAL DARK STORES!",
+    "highlight_words": ["HYPER-LOCAL", "DARK", "STORES!"]
+  },
+  {
+    "start": 11.30, "end": 14.92,
+    "text": "Sirf 3 saal mein, Zepto bana $5 BILLION EMPIRE!",
+    "highlight_words": ["Zepto", "$5", "BILLION", "EMPIRE!"]
+  }
+]`
+      },
+      {
+        title: "Stage 03 — Nano Banana Character Lock & Sprite Extraction",
+        desc: "We generate a single 2D comic character model sheet in Nano Banana (3 full-body poses + 3 expressions) plus hero establishing scenes. Our Python flood-fill extractor isolates clean RGBA cutouts along the ink outline without touching white shirts or eyes.",
+        bullets: [
+          "100% consistent character across 8-10 minute episodes and future videos",
+          "Cuts image generation cost by 70%+ using reusable pose cutouts",
+          "Uniform comic halftone & ink-line art direction"
+        ],
+        codeTitle: "pipeline/extract_sprites.py",
+        code: `def extract_sprite_floodfill(sheet, box_frac):
+    # Flood-fill removes exterior cream paper grid while preserving
+    # white t-shirt & sclera enclosed inside dark comic ink outlines!
+    is_bg = (min_c > 192) & (sat < 38)
+    visited = flood_fill_from_borders(is_bg)
+    alpha = np.where(visited, 0, 255).astype(np.uint8)
+    return apply_soft_antialias(crop, alpha)`
+      },
+      {
+        title: "Stage 04 — Claude Code Programmatic Motion & Business Charts",
+        desc: "Claude Code writes and updates deterministic scene code (Python/Pillow or Remotion/HyperFrames): smooth eased Ken Burns camera pans, diagonal comic whip-wipes, animated bar/line valuation charts, live counters, and word-pop captions.",
+        bullets: [
+          "Every chart is data-driven JSON (update numbers in 5 seconds, re-render)",
+          "Smooth cubic easing on camera pans, bars, trend curves, and stamp pops",
+          "Modular reusable widgets: stopwatches, map hubs, stock/valuation graphs"
+        ],
+        codeTitle: "pipeline/render_pipeline.py (chart engine)",
+        code: `# Animated valuation curve + live counter + comic stamp pop
+chart_prog = ease_out_cubic((local_t - 0.35) / 2.6)
+cur_val = 0.2 + 4.8 * chart_prog
+counter_txt = f"\${cur_val:.1f}B" if cur_val >= 1.0 else f"\${int(cur_val*1000)}M"
+draw_animated_bars(d, coords, local_t)
+draw_progressive_trend_line(d, coords, chart_prog)
+if local_t > 2.75:
+    draw_comic_stamp(d, "25x GROWTH IN 3 YEARS!")`
+      },
+      {
+        title: "Stage 05 — FFmpeg Broadcast Master & Visual QC",
+        desc: "Frames stream directly into FFmpeg H.264 (1080p/720p, +faststart) while voiceover, royalty-free BGM, and transition whooshes are auto-ducked, high-shelf smoothed above 3kHz, and loudness-normalized to YouTube's -14 LUFS standard.",
+        bullets: [
+          "Zero heavy After Effects render bottlenecks",
+          "Broadcast-ready -14 LUFS loudness + crisp voice clarity over music",
+          "Mandatory visual frame-by-frame QC before delivery"
+        ],
+        codeTitle: "FFmpeg Audio Mastering Filtergraph",
+        code: `ffmpeg -y -i voiceover.mp3 -i bgm_sfx.wav -filter_complex "
+  [0:a]atempo=1.18,volume=1.15[vo];
+  [1:a]volume=0.22,highshelf=f=3000:g=-3[bgm];
+  [vo][bgm]amix=inputs=2:duration=shortest,
+  loudnorm=I=-14:TP=-1.5:LRA=11[outa]
+" -map "[outa]" -c:a aac -b:a 192k mixed_audio.m4a`
+      }
+    ];
+
+    function renderStage(idx) {
+      const s = stages[idx];
+      document.getElementById('stageInfo').innerHTML = `
+        <h3 class="text-lg font-extrabold text-white">${s.title}</h3>
+        <p class="text-sm text-slate-300 leading-relaxed">${s.desc}</p>
+        <ul class="space-y-2 pt-2">
+          ${s.bullets.map(b => `<li class="flex items-start gap-2 text-xs text-slate-300"><span class="text-amber-400 font-bold">✓</span><span>${b}</span></li>`).join('')}
+        </ul>
+      `;
+      document.getElementById('stageCodeTitle').textContent = s.codeTitle;
+      document.getElementById('stageCode').textContent = s.code;
+
+      document.querySelectorAll('.stage-btn').forEach((btn, i) => {
+        if (i === idx) {
+          btn.className = 'stage-btn tab-active text-left p-3.5 rounded-xl border transition';
+        } else {
+          btn.className = 'stage-btn bg-slate-900/80 text-slate-300 hover:text-white text-left p-3.5 rounded-xl border border-slate-800 transition';
+        }
+      });
+    }
+
+    document.querySelectorAll('.stage-btn').forEach(btn => {
+      btn.addEventListener('click', () => renderStage(parseInt(btn.dataset.stage, 10)));
+    });
+    renderStage(0);
+
+    // Cost Calculator
+    function updateCalc() {
+      const mins = parseInt(document.getElementById('inMinutes').value, 10);
+      const scenes = parseInt(document.getElementById('inScenes').value, 10);
+      const charts = parseInt(document.getElementById('inCharts').value, 10);
+      const rate = parseInt(document.getElementById('inRate').value, 10);
+
+      document.getElementById('lblMinutes').textContent = `${mins} min`;
+      document.getElementById('lblScenes').textContent = `${scenes} scenes`;
+      document.getElementById('lblCharts').textContent = `${charts} charts`;
+      document.getElementById('lblRate').textContent = `$${rate} / hr`;
+
+      // Realistic unit costs
+      const nanoCost = (scenes * 1.5 + 2) * 0.055; // incl. retries & character sheets
+      const whisperCost = mins * 0.006;
+      const claudeCost = 0.8 + mins * 0.10 + charts * 0.06;
+      const apiTotal = nanoCost + whisperCost + claudeCost;
+
+      // Production hours (semi-automated pipeline: ~0.65h/min + 0.08h/scene + 0.25h/chart)
+      const hours = Math.max(4.5, (mins * 0.55 + scenes * 0.08 + charts * 0.30));
+      const labor = hours * rate;
+      const total = apiTotal + labor;
+      const turnaround = Math.round(16 + hours * 1.4);
+
+      document.getElementById('liNano').textContent = `$${nanoCost.toFixed(2)}`;
+      document.getElementById('liWhisper').textContent = `$${whisperCost.toFixed(2)}`;
+      document.getElementById('liClaude').textContent = `$${claudeCost.toFixed(2)}`;
+      document.getElementById('liLabor').textContent = `$${labor.toFixed(2)}`;
+
+      document.getElementById('outApiCost').textContent = `$${apiTotal.toFixed(2)}`;
+      document.getElementById('outTotalCost').textContent = `$${Math.round(total)}`;
+      document.getElementById('outHoursSub').textContent = `~${hours.toFixed(1)} hrs pipeline + visual QC`;
+      document.getElementById('outTurnaround').textContent = `~${turnaround} hrs turnaround`;
+    }
+
+    ['inMinutes', 'inScenes', 'inCharts', 'inRate'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateCalc);
+    });
+    updateCalc();
+  </script>
+</body>
+</html>

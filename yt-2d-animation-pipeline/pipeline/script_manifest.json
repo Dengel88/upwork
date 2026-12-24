@@ -1,0 +1,89 @@
+{
+  "project": "Zepto 10-Min Grocery Empire (Hinglish 2D Business Explainer Demo)",
+  "resolution": [1280, 720],
+  "fps": 30,
+  "duration_sec": 15.0,
+  "character_lock": {
+    "name": "Aarav (Indian Startup Narrator)",
+    "tool": "Nano Banana (Consistent Character Sheet + Seed Lock)",
+    "traits": "19-20yo Indian male, tousled black hair, round black-rimmed glasses, olive-green zip hoodie over white tee, 2D editorial comic ink style",
+    "reference_sheet": "assets/character_sheet.jpg"
+  },
+  "audio": {
+    "voice": "hi-IN-MadhurNeural (Hinglish)",
+    "tempo_multiplier": 1.18,
+    "target_lufs": -14.0,
+    "bgm_style": "Warm Lo-Fi Corporate Explainer Beat (Auto-Ducked -15dB under VO)"
+  },
+  "scenes": [
+    {
+      "id": "scene_1_hook",
+      "start_sec": 0.0,
+      "end_sec": 5.45,
+      "image": "assets/scene1_hook.jpg",
+      "motion": "ken_burns_zoom_in",
+      "badge": "EP. 01  |  ZEPTO CASE STUDY",
+      "widget": "stopwatch_10min"
+    },
+    {
+      "id": "scene_2_darkstore",
+      "start_sec": 5.45,
+      "end_sec": 10.25,
+      "image": "assets/scene2_darkstore.jpg",
+      "motion": "ken_burns_pan_zoom",
+      "badge": "THE SECRET  |  DARK STORES",
+      "widget": "darkstore_metrics"
+    },
+    {
+      "id": "scene_3_chart",
+      "start_sec": 10.25,
+      "end_sec": 15.0,
+      "image": "assets/scene3_chart_bg.jpg",
+      "motion": "subtle_push_left",
+      "badge": "VALUATION EXPLOSION",
+      "widget": "animated_valuation_chart"
+    }
+  ],
+  "captions": [
+    {
+      "start": 0.08,
+      "end": 5.42,
+      "text": "2021 mein, 19-year-old dropouts ne socha: 10-MINUTE grocery delivery?",
+      "highlight_words": ["2021", "19-year-old", "10-MINUTE"]
+    },
+    {
+      "start": 5.45,
+      "end": 7.50,
+      "text": "Big giants bole: IMPOSSIBLE hai!",
+      "highlight_words": ["IMPOSSIBLE"]
+    },
+    {
+      "start": 7.52,
+      "end": 10.22,
+      "text": "Toh unhone banaye HYPER-LOCAL DARK STORES!",
+      "highlight_words": ["HYPER-LOCAL", "DARK", "STORES!"]
+    },
+    {
+      "start": 10.25,
+      "end": 11.28,
+      "text": "Result?",
+      "highlight_words": ["Result?"]
+    },
+    {
+      "start": 11.30,
+      "end": 14.92,
+      "text": "Sirf 3 saal mein, Zepto bana $5 BILLION EMPIRE!",
+      "highlight_words": ["Zepto", "$5", "BILLION", "EMPIRE!"]
+    }
+  ],
+  "chart_data": {
+    "title": "ZEPTO VALUATION GROWTH",
+    "subtitle": "2021 - 2024 (USD)",
+    "points": [
+      {"year": "2021", "value": 0.2, "label": "$200M"},
+      {"year": "2022", "value": 0.9, "label": "$900M"},
+      {"year": "2023", "value": 1.4, "label": "$1.4B"},
+      {"year": "2024", "value": 5.0, "label": "$5.0B"}
+    ]
+  }
+}
