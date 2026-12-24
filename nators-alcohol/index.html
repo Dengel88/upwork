@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nator's Alcohol - Online Bottle Store &amp; Fast Local Delivery</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+            sans: ['Plus Jakarta Sans', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#0A0A0D',
+            charcoal: '#121217',
+            cellar: '#191922',
+            gold: {
+              300: '#F5DF9B',
+              400: '#E5C158',
+              500: '#D4AF37',
+              600: '#B08A22',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0A0A0D;
+      color: #F5F2EB;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+    .gold-gradient {
+      background: linear-gradient(135deg, #F5DF9B 0%, #D4AF37 55%, #A67C1E 100%);
+    }
+    .gold-text {
+      background: linear-gradient(135deg, #F8E8B5 0%, #E5C158 50%, #C69A2B 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .glass-card {
+      background: linear-gradient(180deg, rgba(25, 25, 34, 0.92) 0%, rgba(16, 16, 22, 0.96) 100%);
+      border: 1px solid rgba(212, 175, 55, 0.16);
+    }
+    .glass-card:hover {
+      border-color: rgba(212, 175, 55, 0.48);
+    }
+    .hero-glow {
+      background: radial-gradient(circle at 75% 25%, rgba(212, 175, 55, 0.16) 0%, rgba(18, 18, 23, 0) 55%),
+                  radial-gradient(circle at 15% 75%, rgba(180, 83, 9, 0.12) 0%, rgba(10, 10, 13, 0) 50%);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-gold-500 selection:text-obsidian">
+
+  <!-- 18+ Legal Age Verification Gate (South Africa) -->
+  <div id="ageGate" class="fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-md p-4">
+    <div class="w-full max-w-md rounded-3xl bg-charcoal border border-gold-500/40 shadow-2xl shadow-black/80 p-7 sm:p-8 text-center relative overflow-hidden">
+      <div class="absolute inset-x-0 top-0 h-1 gold-gradient"></div>
+
+      <div class="w-16 h-16 mx-auto mb-5 rounded-2xl border border-gold-500/40 bg-obsidian flex items-center justify-center shadow-lg">
+        <span class="font-serif text-2xl font-extrabold gold-text tracking-wider">NA</span>
+      </div>
+
+      <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-300 text-xs font-semibold uppercase tracking-widest mb-4">
+        18+ Age Verification - South Africa
+      </span>
+
+      <h2 class="font-serif text-2xl sm:text-3xl font-bold text-white mb-3">
+        Welcome to Nator's Alcohol
+      </h2>
+
+      <p id="ageGateMessage" class="text-sm text-zinc-300 leading-relaxed mb-6">
+        South African law prohibits the sale of alcohol to persons under the age of 18. Please confirm you are 18 years or older to enter our online bottle store.
+      </p>
+
+      <div id="ageGateActions" class="space-y-3">
+        <button id="ageConfirmBtn" type="button" class="w-full py-3.5 px-5 rounded-xl gold-gradient text-obsidian font-extrabold text-sm sm:text-base tracking-wide hover:brightness-110 active:scale-[0.99] transition shadow-lg shadow-gold-500/20 cursor-pointer">
+          Yes, I am 18+ - Enter Store
+        </button>
+        <button id="ageDeclineBtn" type="button" class="w-full py-3 px-5 rounded-xl bg-cellar hover:bg-zinc-800 border border-zinc-700 text-zinc-300 font-semibold text-sm transition cursor-pointer">
+          No, I am under 18
+        </button>
+      </div>
+
+      <div id="ageBlockedNotice" class="hidden mt-4 p-4 rounded-xl bg-red-950/50 border border-red-500/40 text-red-200 text-sm">
+        <p class="font-semibold mb-1">Access Restricted (18+ Only)</p>
+        <p class="text-xs text-red-200/80 mb-3">You must be at least 18 years old to browse or purchase alcohol in South Africa.</p>
+        <button id="ageRetryBtn" type="button" class="text-xs underline text-gold-300 hover:text-gold-400 cursor-pointer">
+          Clicked by mistake? Verify again
+        </button>
+      </div>
+
+      <p class="mt-6 text-[11px] text-zinc-500">
+        Alcohol Not For Persons Under The Age Of 18. Enjoy Responsibly. Valid ID required upon delivery.
+      </p>
+    </div>
+  </div>
+
+  <!-- Top Delivery Announcement Bar -->
+  <div class="bg-gradient-to-r from-amber-950/90 via-gold-600/25 to-amber-950/90 border-b border-gold-500/30 text-gold-300 text-xs font-semibold">
+    <div class="max-w-7xl mx-auto px-4 py-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-center">
+      <span class="inline-flex items-center gap-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        WE DELIVER! Fast Local Delivery Available
+      </span>
+      <span class="hidden sm:inline text-gold-500/40">|</span>
+      <span>Free Delivery Over R500</span>
+      <span class="hidden sm:inline text-gold-500/40">|</span>
+      <span>Same-Day Dispatch Before 18:00</span>
+      <span class="hidden md:inline text-gold-500/40">|</span>
+      <span class="hidden md:inline">18+ ID Check at Door</span>
+    </div>
+  </div>
+
+  <!-- Sticky Header -->
+  <header class="sticky top-0 z-40 bg-obsidian/90 backdrop-blur-md border-b border-zinc-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-4">
+      <a href="#top" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl border border-gold-500/40 bg-charcoal flex items-center justify-center group-hover:border-gold-400 transition">
+          <span class="font-serif text-lg font-extrabold gold-text">NA</span>
+        </div>
+        <div>
+          <span class="font-serif text-lg sm:text-xl font-bold text-white tracking-tight block leading-none">Nator's Alcohol</span>
+          <span class="text-[11px] text-gold-400 uppercase tracking-widest font-semibold">Online Bottle Store &amp; Delivery</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-zinc-300">
+        <a href="#catalog" class="hover:text-gold-300 transition">Shop Drinks</a>
+        <a href="#bundles" class="hover:text-gold-300 transition" onclick="selectCategory('Party Bundles')">Party Bundles</a>
+        <a href="#delivery" class="hover:text-gold-300 transition">Delivery Info</a>
+      </nav>
+
+      <div class="flex items-center gap-3">
+        <button id="openCartBtn" type="button" class="relative inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl bg-cellar hover:bg-zinc-800 border border-gold-500/35 text-sm font-semibold text-white transition cursor-pointer">
+          <svg class="w-4 h-4 text-gold-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+          <span class="hidden sm:inline">Cart</span>
+          <span id="headerCartTotal" class="text-gold-300 font-bold">R0</span>
+          <span id="headerCartCount" class="ml-0.5 inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full gold-gradient text-obsidian text-xs font-extrabold">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="top" class="relative hero-glow border-b border-zinc-800/80 overflow-hidden">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16 lg:py-20 grid lg:grid-cols-12 gap-10 items-center">
+      <!-- Left Copy -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          Delivering Cold Drinks Straight to Your Door
+        </div>
+
+        <h1 class="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-white leading-[1.08] tracking-tight">
+          Nator's Alcohol - <span class="gold-text">Fast Local Delivery Available</span>
+        </h1>
+
+        <p class="text-zinc-300 text-base sm:text-lg max-w-2xl leading-relaxed">
+          Order top-shelf whiskey, craft gin, South African wines, ice-cold beer, cider, and weekend party bundles online. Pay safely with PayFast, Yoco, Ozow Instant EFT, or on delivery.
+        </p>
+
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <a href="#catalog" class="px-6 py-3.5 rounded-xl gold-gradient text-obsidian font-extrabold text-sm sm:text-base hover:brightness-110 transition shadow-lg shadow-gold-500/20">
+            Shop Online Now
+          </a>
+          <a href="#catalog" onclick="selectCategory('Party Bundles')" class="px-6 py-3.5 rounded-xl bg-cellar hover:bg-zinc-800 border border-gold-500/35 text-gold-300 font-bold text-sm sm:text-base transition">
+            Explore Party Bundles
+          </a>
+        </div>
+
+        <div class="grid grid-cols-3 gap-4 pt-4 border-t border-zinc-800/80 max-w-xl">
+          <div>
+            <p class="text-lg sm:text-xl font-extrabold text-white">45-90 min</p>
+            <p class="text-xs text-zinc-400">Same-Day Delivery</p>
+          </div>
+          <div>
+            <p class="text-lg sm:text-xl font-extrabold text-gold-400">Free</p>
+            <p class="text-xs text-zinc-400">Orders Over R500</p>
+          </div>
+          <div>
+            <p class="text-lg sm:text-xl font-extrabold text-white">R200</p>
+            <p class="text-xs text-zinc-400">Minimum Order</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Delivery Checker Card -->
+      <div class="lg:col-span-5">
+        <div class="glass-card rounded-3xl p-6 sm:p-7 shadow-2xl shadow-black/60">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="font-serif text-xl font-bold text-white">Check Local Delivery</h2>
+              <p class="text-xs text-zinc-400">Select your delivery option &amp; area</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-gold-500/15 border border-gold-500/30 text-gold-300 text-xs font-bold">
+              ZAR (R)
+            </span>
+          </div>
+
+          <!-- Delivery Speed Toggle -->
+          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-obsidian border border-zinc-800 mb-4">
+            <button id="modeSameDayBtn" type="button" onclick="setDeliveryMode('same-day')" class="py-2.5 px-3 rounded-lg text-xs font-bold transition cursor-pointer gold-gradient text-obsidian">
+              Same-Day Express
+            </button>
+            <button id="modeScheduledBtn" type="button" onclick="setDeliveryMode('scheduled')" class="py-2.5 px-3 rounded-lg text-xs font-bold transition cursor-pointer text-zinc-300 hover:text-white">
+              Scheduled Slot
+            </button>
+          </div>
+
+          <!-- Suburb / Area Selector -->
+          <div class="space-y-3">
+            <div>
+              <label for="deliveryZoneInput" class="block text-xs font-semibold text-zinc-300 mb-1.5">Your Suburb or Area</label>
+              <div class="flex gap-2">
+                <select id="deliveryZoneInput" class="w-full rounded-xl bg-obsidian border border-zinc-700 focus:border-gold-400 focus:outline-none px-3.5 py-2.5 text-sm text-white">
+                  <option value="Sandton &amp; Rosebank (JHB)">Sandton &amp; Rosebank (JHB)</option>
+                  <option value="Johannesburg North &amp; Fourways">Johannesburg North &amp; Fourways</option>
+                  <option value="Pretoria East &amp; Centurion">Pretoria East &amp; Centurion</option>
+                  <option value="Cape Town CBD &amp; Atlantic Seaboard">Cape Town CBD &amp; Atlantic Seaboard</option>
+                  <option value="Durban North &amp; Umhlanga">Durban North &amp; Umhlanga</option>
+                  <option value="Local Surrounding Area (Custom)">Local Surrounding Area (Custom)</option>
+                </select>
+                <button id="checkZoneBtn" type="button" onclick="checkDeliveryZone()" class="shrink-0 px-4 py-2.5 rounded-xl bg-gold-500/20 hover:bg-gold-500/30 border border-gold-500/40 text-gold-300 text-xs font-bold transition cursor-pointer">
+                  Check
+                </button>
+              </div>
+            </div>
+
+            <!-- Scheduled Time Slot (hidden in same-day mode) -->
+            <div id="heroScheduleSlotWrap" class="hidden">
+              <label for="heroScheduleSlot" class="block text-xs font-semibold text-zinc-300 mb-1.5">Preferred Time Window</label>
+              <select id="heroScheduleSlot" onchange="syncScheduleSlot(this.value)" class="w-full rounded-xl bg-obsidian border border-zinc-700 focus:border-gold-400 focus:outline-none px-3.5 py-2.5 text-sm text-white">
+                <option value="Today, 16:00 - 18:00">Today, 16:00 - 18:00</option>
+                <option value="Today, 18:00 - 20:00">Today, 18:00 - 20:00</option>
+                <option value="Tomorrow, 11:00 - 13:00">Tomorrow, 11:00 - 13:00</option>
+                <option value="Tomorrow, 14:00 - 17:00">Tomorrow, 14:00 - 17:00</option>
+              </select>
+            </div>
+
+            <!-- Live Status Result -->
+            <div id="deliveryCheckResult" class="rounded-2xl bg-emerald-950/35 border border-emerald-500/30 p-3.5 text-xs space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-emerald-300 flex items-center gap-1.5">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                  </svg>
+                  Delivery Available!
+                </span>
+                <span id="deliveryFeeTag" class="font-bold text-gold-300">R45 (Free over R500)</span>
+              </div>
+              <p id="deliveryEtaText" class="text-zinc-300">
+                Same-Day Express to <strong class="text-white">Sandton &amp; Rosebank (JHB)</strong> - est. 45-90 mins. Min. order R200.
+              </p>
+            </div>
+          </div>
+
+          <div class="mt-4 pt-4 border-t border-zinc-800/80 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-400">
+            <span>Accepted in SA:</span>
+            <div class="flex flex-wrap gap-1.5 font-semibold text-zinc-200">
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-zinc-800">PayFast</span>
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-zinc-800">Yoco</span>
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-zinc-800">Ozow EFT</span>
+              <span class="px-2 py-0.5 rounded bg-obsidian border border-zinc-800">Cash/Card COD</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Storefront Catalog -->
+  <main id="catalog" class="max-w-7xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+    <!-- Section Title + Search/Sort -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-7">
+      <div>
+        <span class="text-xs font-bold uppercase tracking-widest text-gold-400">Curated Cellar</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white mt-1">Shop Our Bottle Store</h2>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 w-full md:w-auto">
+        <div class="relative flex-1 sm:w-64">
+          <svg class="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 115 11a6 6 0 0112 0z" />
+          </svg>
+          <input id="searchInput" type="text" placeholder="Search whiskey, gin, cider..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-charcoal border border-zinc-800 focus:border-gold-400 focus:outline-none text-sm text-white placeholder:text-zinc-500" />
+        </div>
+
+        <select id="sortSelect" class="rounded-xl bg-charcoal border border-zinc-800 focus:border-gold-400 focus:outline-none px-3.5 py-2.5 text-sm text-zinc-200">
+          <option value="featured">Sort: Featured</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Category Pills -->
+    <div id="categoryTabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-7">
+      <!-- Rendered by JS -->
+    </div>
+
+    <!-- Product Grid -->
+    <div id="productGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+      <!-- Rendered by JS -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyCatalog" class="hidden text-center py-16 rounded-3xl bg-charcoal border border-zinc-800">
+      <p class="font-serif text-xl text-white mb-2">No drinks matched your search</p>
+      <p class="text-sm text-zinc-400 mb-4">Try clearing your search or switching to another category.</p>
+      <button type="button" onclick="resetFilters()" class="px-5 py-2.5 rounded-xl gold-gradient text-obsidian font-bold text-sm cursor-pointer">
+        Show All Drinks
+      </button>
+    </div>
+
+    <!-- Delivery & How It Works Section -->
+    <section id="delivery" class="mt-20 pt-14 border-t border-zinc-800/80">
+      <div class="text-center max-w-2xl mx-auto mb-10">
+        <span class="text-xs font-bold uppercase tracking-widest text-gold-400">Doorstep Bottle Service</span>
+        <h2 class="font-serif text-3xl sm:text-4xl font-bold text-white mt-1 mb-3">How Delivery Works</h2>
+        <p class="text-sm text-zinc-400">Simple online ordering with clear South African pricing, chilled dispatch, and flexible payment options.</p>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="glass-card rounded-2xl p-6">
+          <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/30 text-gold-300 font-serif font-bold text-lg flex items-center justify-center mb-4">1</div>
+          <h3 class="font-bold text-white text-lg mb-2">Pick Your Drinks</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Browse spirits, wines, beers, ciders, or value party bundles. Minimum order is R200, and orders over R500 qualify for free local delivery.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6">
+          <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/30 text-gold-300 font-serif font-bold text-lg flex items-center justify-center mb-4">2</div>
+          <h3 class="font-bold text-white text-lg mb-2">Pay Your Way</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Checkout securely via PayFast / Yoco card payment, Ozow Instant EFT, Cash/Card on delivery, or send a quick WhatsApp order directly to the store.</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6">
+          <div class="w-10 h-10 rounded-xl bg-gold-500/15 border border-gold-500/30 text-gold-300 font-serif font-bold text-lg flex items-center justify-center mb-4">3</div>
+          <h3 class="font-bold text-white text-lg mb-2">Fast 18+ Delivery</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">Our local driver delivers chilled drinks straight to your door in 45-90 mins (or your chosen time slot). Please have a valid 18+ ID ready.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-zinc-800/80 bg-charcoal/80 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+      <div>
+        <div class="flex items-center gap-2.5 mb-2">
+          <span class="font-serif text-xl font-bold gold-text">Nator's Alcohol</span>
+          <span class="text-xs px-2 py-0.5 rounded bg-zinc-800 text-zinc-300 font-semibold">18+ Only</span>
+        </div>
+        <p class="text-xs text-zinc-400 max-w-md leading-relaxed">
+          Interactive online bottle store and local delivery storefront prototype created for Nator's Alcohol (South Africa). All product listings and checkout flows are demonstration placeholders ready for your real catalog and payment gateway.
+        </p>
+      </div>
+
+      <div class="text-xs text-zinc-400 space-y-1 md:text-right">
+        <p class="text-zinc-200 font-semibold">Alcohol Not For Persons Under The Age Of 18. Enjoy Responsibly.</p>
+        <p>Delivery Hours: Mon - Sun, 10:00 - 20:00 (Demo Schedule)</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Cart Drawer Backdrop -->
+  <div id="cartBackdrop" onclick="closeCart()" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden"></div>
+
+  <!-- Slide-Over Cart Drawer -->
+  <aside id="cartDrawer" class="fixed top-0 right-0 z-50 h-full w-full max-w-md bg-charcoal border-l border-gold-500/30 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <!-- Drawer Header -->
+    <div class="px-5 py-4 border-b border-zinc-800 flex items-center justify-between">
+      <div>
+        <h2 class="font-serif text-xl font-bold text-white">Your Order</h2>
+        <p id="drawerItemSummary" class="text-xs text-zinc-400">0 items in cart</p>
+      </div>
+      <button id="closeCartBtn" type="button" onclick="closeCart()" class="w-9 h-9 rounded-xl bg-obsidian hover:bg-zinc-800 border border-zinc-800 text-zinc-300 flex items-center justify-center cursor-pointer" aria-label="Close cart">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Free Delivery Progress Bar -->
+    <div class="px-5 py-3 bg-obsidian/80 border-b border-zinc-800/80">
+      <div class="flex items-center justify-between text-xs mb-1.5">
+        <span id="freeDeliveryText" class="text-zinc-300 font-medium">Add R500 for FREE local delivery</span>
+        <span id="freeDeliveryPct" class="text-gold-400 font-bold">0%</span>
+      </div>
+      <div class="w-full h-1.5 rounded-full bg-zinc-800 overflow-hidden">
+        <div id="freeDeliveryBar" class="h-full gold-gradient transition-all duration-300" style="width: 0%"></div>
+      </div>
+    </div>
+
+    <!-- Scrollable Cart Content -->
+    <div class="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+      <!-- Cart Items List -->
+      <div id="cartItemsContainer" class="space-y-3">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Checkout Form (visible when cart has items) -->
+      <form id="checkoutForm" class="hidden space-y-4 pt-3 border-t border-zinc-800">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-gold-400 mb-2">Delivery Option</label>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="drawerDeliveryMode" value="same-day" class="peer sr-only" checked onchange="setDeliveryMode('same-day')" />
+              <div class="p-2.5 rounded-xl bg-obsidian border border-zinc-800 peer-checked:border-gold-400 peer-checked:bg-gold-500/10 text-xs transition">
+                <p class="font-bold text-white">Same-Day Express</p>
+                <p class="text-zinc-400 text-[11px]">45-90 mins</p>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="drawerDeliveryMode" value="scheduled" class="peer sr-only" onchange="setDeliveryMode('scheduled')" />
+              <div class="p-2.5 rounded-xl bg-obsidian border border-zinc-800 peer-checked:border-gold-400 peer-checked:bg-gold-500/10 text-xs transition">
+                <p class="font-bold text-white">Scheduled Slot</p>
+                <p class="text-zinc-400 text-[11px]">Pick time window</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div id="drawerScheduleWrap" class="hidden">
+          <label for="drawerScheduleSlot" class="block text-xs font-semibold text-zinc-300 mb-1">Delivery Time Slot</label>
+          <select id="drawerScheduleSlot" onchange="syncScheduleSlot(this.value)" class="w-full rounded-xl bg-obsidian border border-zinc-800 focus:border-gold-400 focus:outline-none px-3 py-2 text-xs text-white">
+            <option value="Today, 16:00 - 18:00">Today, 16:00 - 18:00</option>
+            <option value="Today, 18:00 - 20:00">Today, 18:00 - 20:00</option>
+            <option value="Tomorrow, 11:00 - 13:00">Tomorrow, 11:00 - 13:00</option>
+            <option value="Tomorrow, 14:00 - 17:00">Tomorrow, 14:00 - 17:00</option>
+          </select>
+        </div>
+
+        <div class="space-y-2.5">
+          <label class="block text-xs font-bold uppercase tracking-wider text-gold-400">Delivery Details (Demo)</label>
+          <input id="customerName" type="text" required placeholder="Full Name (e.g. Thabo Mokoena)" class="w-full rounded-xl bg-obsidian border border-zinc-800 focus:border-gold-400 focus:outline-none px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500" />
+          <input id="customerAddress" type="text" required placeholder="Street Address &amp; Suburb (Demo)" class="w-full rounded-xl bg-obsidian border border-zinc-800 focus:border-gold-400 focus:outline-none px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-gold-400 mb-2">South African Payment Method</label>
+          <div class="space-y-2">
+            <label class="flex items-center gap-3 p-2.5 rounded-xl bg-obsidian border border-zinc-800 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/10 cursor-pointer transition">
+              <input type="radio" name="paymentMethod" value="Card via PayFast / Yoco" class="accent-amber-400" checked />
+              <div class="text-xs">
+                <p class="font-bold text-white">Card Payment (PayFast / Yoco)</p>
+                <p class="text-zinc-400 text-[11px]">Visa, Mastercard, Apple Pay</p>
+              </div>
+            </label>
+            <label class="flex items-center gap-3 p-2.5 rounded-xl bg-obsidian border border-zinc-800 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/10 cursor-pointer transition">
+              <input type="radio" name="paymentMethod" value="Instant EFT via Ozow" class="accent-amber-400" />
+              <div class="text-xs">
+                <p class="font-bold text-white">Instant EFT (Ozow)</p>
+                <p class="text-zinc-400 text-[11px]">FNB, Capitec, Standard Bank, Absa, Nedbank</p>
+              </div>
+            </label>
+            <label class="flex items-center gap-3 p-2.5 rounded-xl bg-obsidian border border-zinc-800 has-[:checked]:border-gold-400 has-[:checked]:bg-gold-500/10 cursor-pointer transition">
+              <input type="radio" name="paymentMethod" value="Cash or Card on Delivery" class="accent-amber-400" />
+              <div class="text-xs">
+                <p class="font-bold text-white">Cash / Card on Delivery</p>
+                <p class="text-zinc-400 text-[11px]">Pay our driver with cash or Yoco card machine</p>
+              </div>
+            </label>
+            <label class="flex items-center gap-3 p-2.5 rounded-xl bg-obsidian border border-zinc-800 has-[:checked]:border-emerald-400 has-[:checked]:bg-emerald-500/10 cursor-pointer transition">
+              <input type="radio" name="paymentMethod" value="Quick WhatsApp Order" class="accent-emerald-400" />
+              <div class="text-xs">
+                <p class="font-bold text-emerald-300">Quick WhatsApp Order (Demo)</p>
+                <p class="text-zinc-400 text-[11px]">Generates a ready-to-send order summary for store dispatch</p>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <label class="flex items-start gap-2.5 text-xs text-zinc-300 cursor-pointer">
+          <input id="confirm18Checkbox" type="checkbox" required checked class="mt-0.5 accent-amber-400" />
+          <span>I confirm I am 18+ years old and will show a valid ID to the delivery driver.</span>
+        </label>
+
+        <p id="minOrderWarning" class="hidden text-xs text-amber-300 bg-amber-950/50 border border-amber-500/40 rounded-xl p-2.5">
+          Minimum order for delivery is R200. Please add a bit more to proceed.
+        </p>
+      </form>
+    </div>
+
+    <!-- Drawer Footer Totals -->
+    <div id="cartFooter" class="hidden px-5 py-4 border-t border-zinc-800 bg-obsidian/95 space-y-3">
+      <div class="space-y-1.5 text-sm">
+        <div class="flex justify-between text-zinc-400">
+          <span>Subtotal</span>
+          <span id="cartSubtotal" class="text-white font-semibold">R0</span>
+        </div>
+        <div class="flex justify-between text-zinc-400">
+          <span>Local Delivery</span>
+          <span id="cartDeliveryFee" class="text-white font-semibold">R45</span>
+        </div>
+        <div class="flex justify-between text-base font-extrabold pt-2 border-t border-zinc-800">
+          <span class="text-white">Total (ZAR)</span>
+          <span id="cartGrandTotal" class="gold-text text-lg">R0</span>
+        </div>
+      </div>
+
+      <button id="placeOrderBtn" type="button" onclick="submitDemoOrder()" class="w-full py-3.5 rounded-xl gold-gradient text-obsidian font-extrabold text-sm tracking-wide hover:brightness-110 active:scale-[0.99] transition shadow-lg shadow-gold-500/20 cursor-pointer">
+        Place Demo Order
+      </button>
+    </div>
+  </aside>
+
+  <!-- Order Confirmation Modal -->
+  <div id="orderModal" class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-charcoal border border-emerald-500/40 shadow-2xl p-6 sm:p-7 relative overflow-hidden">
+      <div class="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-emerald-400 via-gold-400 to-emerald-400"></div>
+
+      <div class="w-14 h-14 mx-auto mb-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 flex items-center justify-center">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+      </div>
+
+      <div class="text-center mb-5">
+        <span class="text-xs font-bold uppercase tracking-widest text-emerald-300">Demo Order Confirmed</span>
+        <h3 class="font-serif text-2xl font-bold text-white mt-1">Thank You for Your Order!</h3>
+        <p class="text-xs text-zinc-400 mt-1">Order Number: <strong id="confirmOrderNumber" class="text-gold-300">NAT-2026-0000</strong></p>
+      </div>
+
+      <div id="confirmOrderDetails" class="rounded-2xl bg-obsidian border border-zinc-800 p-4 text-xs space-y-2 mb-5">
+        <!-- Populated by JS -->
+      </div>
+
+      <button id="closeOrderModalBtn" type="button" onclick="closeOrderModal()" class="w-full py-3 rounded-xl gold-gradient text-obsidian font-extrabold text-sm hover:brightness-110 transition cursor-pointer">
+        Continue Shopping
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[80] px-4 py-2.5 rounded-xl bg-cellar border border-gold-500/40 text-xs font-semibold text-gold-300 shadow-xl opacity-0 pointer-events-none transition-opacity duration-200">
+    Added to cart
+  </div>
+
+  <script>
+    const PRODUCTS = [
+      {
+        id: 'jameson-750',
+        name: 'Jameson Triple Distilled Irish Whiskey',
+        category: 'Whiskey',
+        volume: '750ml',
+        abv: '43% ABV',
+        price: 389,
+        badge: 'Best Seller',
+        note: 'Smooth vanilla, toasted wood, and light spice.',
+        bottleColor: '#166534',
+        liquidColor: '#B45309',
+        labelBg: '#F5EFE0',
+        labelText: '#14532D',
+      },
+      {
+        id: 'jw-black-750',
+        name: 'Johnnie Walker Black Label 12YO',
+        category: 'Whiskey',
+        volume: '750ml',
+        abv: '43% ABV',
+        price: 469,
+        badge: 'Top Shelf',
+        note: 'Rich dark fruit, sweet vanilla, and signature smoke.',
+        bottleColor: '#18181B',
+        liquidColor: '#92400E',
+        labelBg: '#18181B',
+        labelText: '#E5C158',
+      },
+      {
+        id: 'glenfiddich-12',
+        name: 'Glenfiddich 12 Year Single Malt',
+        category: 'Whiskey',
+        volume: '750ml',
+        abv: '40% ABV',
+        price: 699,
+        badge: 'Premium',
+        note: 'Crisp pear, subtle oak, and mellow single malt finish.',
+        bottleColor: '#064E3B',
+        liquidColor: '#D97706',
+        labelBg: '#F8F5EC',
+        labelText: '#064E3B',
+      },
+      {
+        id: 'inverroche-amber',
+        name: 'Inverroche Amber Craft Gin',
+        category: 'Gin',
+        volume: '750ml',
+        abv: '43% ABV',
+        price: 449,
+        badge: 'Proudly SA',
+        note: 'Infused with Cape coastal fynbos, citrus, and toffee.',
+        bottleColor: '#78350F',
+        liquidColor: '#D97706',
+        labelBg: '#FEF3C7',
+        labelText: '#78350F',
+      },
+      {
+        id: 'tanqueray-750',
+        name: 'Tanqueray London Dry Gin',
+        category: 'Gin',
+        volume: '750ml',
+        abv: '43% ABV',
+        price: 299,
+        badge: 'Classic',
+        note: 'Crisp juniper, coriander, angelica, and sweet liquorice.',
+        bottleColor: '#065F46',
+        liquidColor: '#E5E7EB',
+        labelBg: '#F8FAFC',
+        labelText: '#065F46',
+      },
+      {
+        id: 'kanonkop-pinotage',
+        name: 'Kanonkop Kadette Pinotage',
+        category: 'Wine',
+        volume: '750ml',
+        abv: '14% ABV',
+        price: 185,
+        badge: 'Stellenbosch',
+        note: 'Velvety red berries, mocha, and subtle oak spice.',
+        bottleColor: '#27272A',
+        liquidColor: '#7F1D1D',
+        labelBg: '#F5F0E6',
+        labelText: '#7F1D1D',
+      },
+      {
+        id: 'graham-beck-brut',
+        name: 'Graham Beck Brut MCC Sparkling',
+        category: 'Wine',
+        volume: '750ml',
+        abv: '12% ABV',
+        price: 245,
+        badge: 'Celebration',
+        note: 'Fine mousse, fresh lime, brioche, and creamy finish.',
+        bottleColor: '#1E293B',
+        liquidColor: '#FDE68A',
+        labelBg: '#18181B',
+        labelText: '#F5DF9B',
+      },
+      {
+        id: 'savanna-6pack',
+        name: 'Savanna Dry Premium Cider (6-Pack)',
+        category: 'Beer & Cider',
+        volume: '6 x 330ml',
+        abv: '6% ABV',
+        price: 149,
+        badge: 'Ice Cold',
+        note: 'Crisp, dry South African apple cider served chilled.',
+        bottleColor: '#854D0E',
+        liquidColor: '#F59E0B',
+        labelBg: '#FEF9C3',
+        labelText: '#713F12',
+      },
+      {
+        id: 'castle-lite-12pack',
+        name: 'Castle Lite Extra Cold Lager (12-Pack)',
+        category: 'Beer & Cider',
+        volume: '12 x 330ml',
+        price: 219,
+        abv: '4% ABV',
+        badge: 'Same-Day',
+        note: 'Refreshing extra-cold lager brewed for easy drinking.',
+        bottleColor: '#15803D',
+        liquidColor: '#FBBF24',
+        labelBg: '#E2E8F0',
+        labelText: '#0F172A',
+      },
+      {
+        id: 'absolut-vodka',
+        name: 'Absolut Original Swedish Vodka',
+        category: 'Vodka & Rum',
+        volume: '750ml',
+        abv: '43% ABV',
+        price: 289,
+        badge: 'Popular',
+        note: 'Clean, full-bodied winter wheat vodka with zero added sugar.',
+        bottleColor: '#334155',
+        liquidColor: '#F1F5F9',
+        labelBg: '#EFF6FF',
+        labelText: '#1D4ED8',
+      },
+      {
+        id: 'captain-morgan-spiced',
+        name: 'Captain Morgan Spiced Gold Rum',
+        category: 'Vodka & Rum',
+        volume: '750ml',
+        abv: '35% ABV',
+        price: 249,
+        badge: 'Party Pick',
+        note: 'Rich vanilla, brown sugar, and warm Caribbean spices.',
+        bottleColor: '#451A03',
+        liquidColor: '#B45309',
+        labelBg: '#FEF3C7',
+        labelText: '#991B1B',
+      },
+      {
+        id: 'weekend-braai-bundle',
+        name: 'Weekend Braai & Chill Bundle',
+        category: 'Party Bundles',
+        volume: '18 Drinks + Ice',
+        abv: 'Save R40',
+        price: 349,
+        badge: 'Bundle Deal',
+        note: 'Castle Lite 12-Pack + Savanna Dry 6-Pack + 2kg Ice Bag.',
+        bottleColor: '#B08A22',
+        liquidColor: '#E5C158',
+        labelBg: '#18181B',
+        labelText: '#F5DF9B',
+      },
+      {
+        id: 'vip-house-party-pack',
+        name: 'VIP House Party Pack',
+        category: 'Party Bundles',
+        volume: '2 x 750ml + Mixers',
+        abv: 'Save R80',
+        price: 829,
+        badge: 'Free Delivery',
+        note: 'Jameson 750ml + Inverroche Amber Gin + 2x Mixers + Ice.',
+        bottleColor: '#D4AF37',
+        liquidColor: '#F59E0B',
+        labelBg: '#0A0A0D',
+        labelText: '#F5DF9B',
+      },
+    ];
+
+    const CATEGORIES = ['All', 'Whiskey', 'Gin', 'Wine', 'Beer & Cider', 'Vodka & Rum', 'Party Bundles'];
+    const MIN_ORDER = 200;
+    const FREE_DELIVERY_THRESHOLD = 500;
+    const STANDARD_DELIVERY_FEE = 45;
+
+    let state = {
+      category: 'All',
+      search: '',
+      sort: 'featured',
+      deliveryMode: 'same-day',
+      deliveryZone: 'Sandton & Rosebank (JHB)',
+      scheduleSlot: 'Today, 16:00 - 18:00',
+      cart: [],
+    };
+
+    function formatZAR(amount) {
+      return 'R' + Number(amount).toLocaleString('en-ZA');
+    }
+
+    function createBottleArt(p) {
+      const shortTitle = p.name.split(' ').slice(0, 2).join(' ');
+      return `
+        <svg viewBox="0 0 180 180" class="w-full h-40" role="img" aria-label="${p.name}">
+          <defs>
+            <radialGradient id="glow-${p.id}" cx="50%" cy="55%" r="50%">
+              <stop offset="0%" stop-color="#D4AF37" stop-opacity="0.22" />
+              <stop offset="100%" stop-color="#0A0A0D" stop-opacity="0" />
+            </radialGradient>
+            <linearGradient id="glass-${p.id}" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="${p.bottleColor}" />
+              <stop offset="35%" stop-color="${p.liquidColor}" stop-opacity="0.85" />
+              <stop offset="100%" stop-color="${p.bottleColor}" />
+            </linearGradient>
+          </defs>
+          <rect width="180" height="180" fill="url(#glow-${p.id})" />
+          <ellipse cx="90" cy="162" rx="34" ry="6" fill="#000000" opacity="0.55" />
+          <!-- Cap -->
+          <rect x="80" y="16" width="20" height="14" rx="3" fill="#D4AF37" />
+          <!-- Neck -->
+          <rect x="81" y="30" width="18" height="26" fill="url(#glass-${p.id})" />
+          <!-- Shoulders & Body -->
+          <path d="M81 56 C70 64, 62 74, 62 88 L62 154 C62 159, 66 162, 72 162 L108 162 C114 162, 118 159, 118 154 L118 88 C118 74, 110 64, 99 56 Z" fill="url(#glass-${p.id})" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" />
+          <!-- Glass Highlight -->
+          <path d="M70 84 L70 152" stroke="#FFFFFF" stroke-opacity="0.24" stroke-width="3" stroke-linecap="round" />
+          <!-- Label -->
+          <rect x="66" y="92" width="48" height="44" rx="4" fill="${p.labelBg}" stroke="#D4AF37" stroke-width="1" />
+          <text x="90" y="108" text-anchor="middle" fill="${p.labelText}" font-family="Georgia, serif" font-size="8.5" font-weight="700">${shortTitle.slice(0, 12)}</text>
+          <line x1="74" y1="114" x2="106" y2="114" stroke="#D4AF37" stroke-width="0.8" />
+          <text x="90" y="125" text-anchor="middle" fill="${p.labelText}" font-family="sans-serif" font-size="6.8" font-weight="600" opacity="0.85">${p.volume}</text>
+        </svg>
+      `;
+    }
+
+    function renderCategories() {
+      const wrap = document.getElementById('categoryTabs');
+      wrap.innerHTML = CATEGORIES.map((cat) => {
+        const active = state.category === cat;
+        return `
+          <button
+            type="button"
+            onclick="selectCategory('${cat}')"
+            class="shrink-0 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition cursor-pointer ${
+              active
+                ? 'gold-gradient text-obsidian shadow-md shadow-gold-500/20'
+                : 'bg-charcoal border border-zinc-800 text-zinc-300 hover:border-gold-500/40 hover:text-white'
+            }"
+          >
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      state.category = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    function resetFilters() {
+      state.category = 'All';
+      state.search = '';
+      state.sort = 'featured';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('sortSelect').value = 'featured';
+      renderCategories();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const grid = document.getElementById('productGrid');
+      const empty = document.getElementById('emptyCatalog');
+      const q = state.search.trim().toLowerCase();
+
+      let list = PRODUCTS.filter((p) => {
+        const matchCat = state.category === 'All' || p.category === state.category;
+        const matchSearch =
+          !q ||
+          p.name.toLowerCase().includes(q) ||
+          p.category.toLowerCase().includes(q) ||
+          p.note.toLowerCase().includes(q);
+        return matchCat && matchSearch;
+      });
+
+      if (state.sort === 'price-asc') {
+        list = [...list].sort((a, b) => a.price - b.price);
+      } else if (state.sort === 'price-desc') {
+        list = [...list].sort((a, b) => b.price - a.price);
+      }
+
+      if (list.length === 0) {
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+
+      empty.classList.add('hidden');
+      grid.innerHTML = list
+        .map((p) => {
+          const inCartItem = state.cart.find((c) => c.id === p.id);
+          const qtyBadge = inCartItem ? ` (${inCartItem.qty} in cart)` : '';
+          return `
+            <article class="glass-card rounded-2xl p-4 flex flex-col justify-between transition group">
+              <div>
+                <div class="relative rounded-xl bg-obsidian/90 border border-zinc-800/80 mb-4 overflow-hidden flex items-center justify-center">
+                  <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-gold-500/15 border border-gold-500/35 text-gold-300 text-[10px] font-bold uppercase tracking-wider">
+                    ${p.badge}
+                  </span>
+                  <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-md bg-charcoal/90 text-zinc-400 text-[10px] font-semibold">
+                    ${p.volume}
+                  </span>
+                  ${createBottleArt(p)}
+                </div>
+
+                <div class="flex items-center justify-between text-[11px] text-zinc-400 mb-1">
+                  <span>${p.category}</span>
+                  <span>${p.abv}</span>
+                </div>
+
+                <h3 class="font-bold text-white text-base leading-snug group-hover:text-gold-300 transition mb-1.5">
+                  ${p.name}
+                </h3>
+                <p class="text-xs text-zinc-400 leading-relaxed mb-4">
+                  ${p.note}
+                </p>
+              </div>
+
+              <div class="pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-lg font-extrabold text-white">${formatZAR(p.price)}</span>
+                  <span class="block text-[10px] text-emerald-400 font-semibold">In Stock - Delivery</span>
+                </div>
+                <button
+                  type="button"
+                  onclick="addToCart('${p.id}')"
+                  class="px-3.5 py-2.5 rounded-xl gold-gradient text-obsidian font-extrabold text-xs hover:brightness-110 active:scale-95 transition cursor-pointer"
+                >
+                  + Add to Cart${qtyBadge}
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    function addToCart(productId) {
+      const product = PRODUCTS.find((p) => p.id === productId);
+      if (!product) return;
+
+      const existing = state.cart.find((item) => item.id === productId);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push({ ...product, qty: 1 });
+      }
+
+      renderProducts();
+      renderCart();
+      showToast(`Added ${product.name} to cart`);
+    }
+
+    function updateQty(productId, delta) {
+      const item = state.cart.find((i) => i.id === productId);
+      if (!item) return;
+
+      item.qty += delta;
+      if (item.qty <= 0) {
+        state.cart = state.cart.filter((i) => i.id !== productId);
+      }
+      renderProducts();
+      renderCart();
+    }
+
+    function getCartTotals() {
+      const itemCount = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const deliveryFee = subtotal === 0 || subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : STANDARD_DELIVERY_FEE;
+      const total = subtotal + deliveryFee;
+      return { itemCount, subtotal, deliveryFee, total };
+    }
+
+    function renderCart() {
+      const { itemCount, subtotal, deliveryFee, total } = getCartTotals();
+
+      document.getElementById('headerCartCount').textContent = itemCount;
+      document.getElementById('headerCartTotal').textContent = formatZAR(subtotal);
+      document.getElementById('drawerItemSummary').textContent = `${itemCount} ${itemCount === 1 ? 'item' : 'items'} in cart`;
+
+      const pct = Math.min(100, Math.round((subtotal / FREE_DELIVERY_THRESHOLD) * 100));
+      document.getElementById('freeDeliveryBar').style.width = pct + '%';
+      document.getElementById('freeDeliveryPct').textContent = pct + '%';
+
+      const freeText = document.getElementById('freeDeliveryText');
+      if (subtotal >= FREE_DELIVERY_THRESHOLD) {
+        freeText.innerHTML = '<span class="text-emerald-300 font-bold">You unlocked FREE local delivery!</span>';
+      } else {
+        const remaining = FREE_DELIVERY_THRESHOLD - subtotal;
+        freeText.textContent = `Add ${formatZAR(remaining)} more for FREE local delivery`;
+      }
+
+      const container = document.getElementById('cartItemsContainer');
+      const form = document.getElementById('checkoutForm');
+      const footer = document.getElementById('cartFooter');
+      const minWarn = document.getElementById('minOrderWarning');
+
+      if (state.cart.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-10 px-4 rounded-2xl bg-obsidian/70 border border-zinc-800/80">
+            <p class="font-serif text-lg text-white mb-1">Your cart is empty</p>
+            <p class="text-xs text-zinc-400 mb-4">Add your favourite drinks or a party bundle to test our fast checkout.</p>
+            <button type="button" onclick="closeCart()" class="px-4 py-2 rounded-xl bg-gold-500/20 border border-gold-500/40 text-gold-300 text-xs font-bold cursor-pointer">
+              Browse Drinks
+            </button>
+          </div>
+        `;
+        form.classList.add('hidden');
+        footer.classList.add('hidden');
+        return;
+      }
+
+      container.innerHTML = state.cart
+        .map(
+          (item) => `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-obsidian border border-zinc-800">
+            <div class="min-w-0">
+              <p class="text-sm font-bold text-white truncate">${item.name}</p>
+              <p class="text-xs text-zinc-400">${item.volume} - ${formatZAR(item.price)} each</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="updateQty('${item.id}', -1)" class="w-7 h-7 rounded-lg bg-cellar hover:bg-zinc-700 border border-zinc-700 text-white font-bold text-sm cursor-pointer">-</button>
+              <span class="w-6 text-center text-sm font-bold text-white">${item.qty}</span>
+              <button type="button" onclick="updateQty('${item.id}', 1)" class="w-7 h-7 rounded-lg bg-cellar hover:bg-zinc-700 border border-zinc-700 text-white font-bold text-sm cursor-pointer">+</button>
+            </div>
+          </div>
+        `
+        )
+        .join('');
+
+      form.classList.remove('hidden');
+      footer.classList.remove('hidden');
+
+      document.getElementById('cartSubtotal').textContent = formatZAR(subtotal);
+      document.getElementById('cartDeliveryFee').innerHTML =
+        deliveryFee === 0 ? '<span class="text-emerald-400 font-bold">FREE</span>' : formatZAR(deliveryFee);
+      document.getElementById('cartGrandTotal').textContent = formatZAR(total);
+
+      if (subtotal < MIN_ORDER) {
+        minWarn.classList.remove('hidden');
+      } else {
+        minWarn.classList.add('hidden');
+      }
+    }
+
+    function openCart() {
+      document.getElementById('cartBackdrop').classList.remove('hidden');
+      document.getElementById('cartDrawer').classList.remove('translate-x-full');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCart() {
+      document.getElementById('cartBackdrop').classList.add('hidden');
+      document.getElementById('cartDrawer').classList.add('translate-x-full');
+      document.body.style.overflow = '';
+    }
+
+    function setDeliveryMode(mode) {
+      state.deliveryMode = mode;
+      const sameBtn = document.getElementById('modeSameDayBtn');
+      const schedBtn = document.getElementById('modeScheduledBtn');
+      const heroSlot = document.getElementById('heroScheduleSlotWrap');
+      const drawerSlot = document.getElementById('drawerScheduleWrap');
+
+      if (mode === 'same-day') {
+        sameBtn.className = 'py-2.5 px-3 rounded-lg text-xs font-bold transition cursor-pointer gold-gradient text-obsidian';
+        schedBtn.className = 'py-2.5 px-3 rounded-lg text-xs font-bold transition cursor-pointer text-zinc-300 hover:text-white';
+        heroSlot.classList.add('hidden');
+        drawerSlot.classList.add('hidden');
+      } else {
+        schedBtn.className = 'py-2.5 px-3 rounded-lg text-xs font-bold transition cursor-pointer gold-gradient text-obsidian';
+        sameBtn.className = 'py-2.5 px-3 rounded-lg text-xs font-bold transition cursor-pointer text-zinc-300 hover:text-white';
+        heroSlot.classList.remove('hidden');
+        drawerSlot.classList.remove('hidden');
+      }
+
+      document.querySelectorAll('input[name="drawerDeliveryMode"]').forEach((r) => {
+        r.checked = r.value === mode;
+      });
+      checkDeliveryZone();
+    }
+
+    function syncScheduleSlot(val) {
+      state.scheduleSlot = val;
+      document.getElementById('heroScheduleSlot').value = val;
+      document.getElementById('drawerScheduleSlot').value = val;
+      checkDeliveryZone();
+    }
+
+    function checkDeliveryZone() {
+      const zone = document.getElementById('deliveryZoneInput').value;
+      state.deliveryZone = zone;
+      const etaText = document.getElementById('deliveryEtaText');
+
+      if (state.deliveryMode === 'same-day') {
+        etaText.innerHTML = `Same-Day Express to <strong class="text-white">${zone}</strong> - est. 45-90 mins. Min. order R200.`;
+      } else {
+        etaText.innerHTML = `Scheduled Delivery to <strong class="text-white">${zone}</strong> (${state.scheduleSlot}). Min. order R200.`;
+      }
+    }
+
+    function submitDemoOrder() {
+      const { subtotal, deliveryFee, total } = getCartTotals();
+      if (state.cart.length === 0) return;
+
+      if (subtotal < MIN_ORDER) {
+        document.getElementById('minOrderWarning').classList.remove('hidden');
+        showToast('Minimum order for delivery is R200');
+        return;
+      }
+
+      const nameInput = document.getElementById('customerName');
+      const addrInput = document.getElementById('customerAddress');
+      const ageCheck = document.getElementById('confirm18Checkbox');
+
+      if (!nameInput.value.trim()) {
+        nameInput.focus();
+        showToast('Please enter a demo name');
+        return;
+      }
+      if (!addrInput.value.trim()) {
+        addrInput.focus();
+        showToast('Please enter a delivery address');
+        return;
+      }
+      if (!ageCheck.checked) {
+        showToast('Please confirm you are 18+');
+        return;
+      }
+
+      const payment = document.querySelector('input[name="paymentMethod"]:checked')?.value || 'Card via PayFast / Yoco';
+      const orderNum = 'NAT-2026-' + Math.floor(1000 + Math.random() * 9000);
+      const deliveryDesc =
+        state.deliveryMode === 'same-day'
+          ? `Same-Day Express (45-90 mins) - ${state.deliveryZone}`
+          : `Scheduled (${state.scheduleSlot}) - ${state.deliveryZone}`;
+
+      const itemsSummary = state.cart.map((i) => `${i.qty}x ${i.name} (${formatZAR(i.price * i.qty)})`).join('<br/>');
+
+      document.getElementById('confirmOrderNumber').textContent = orderNum;
+      document.getElementById('confirmOrderDetails').innerHTML = `
+        <div class="flex justify-between gap-2"><span class="text-zinc-400">Customer:</span><span class="text-white font-semibold text-right">${nameInput.value.trim()}</span></div>
+        <div class="flex justify-between gap-2"><span class="text-zinc-400">Address:</span><span class="text-white font-semibold text-right">${addrInput.value.trim()}</span></div>
+        <div class="flex justify-between gap-2"><span class="text-zinc-400">Delivery:</span><span class="text-emerald-300 font-semibold text-right">${deliveryDesc}</span></div>
+        <div class="flex justify-between gap-2"><span class="text-zinc-400">Payment:</span><span class="text-gold-300 font-semibold text-right">${payment}</span></div>
+        <div class="pt-2 border-t border-zinc-800 text-zinc-300 leading-relaxed">${itemsSummary}</div>
+        <div class="pt-2 border-t border-zinc-800 flex justify-between text-sm font-extrabold">
+          <span class="text-white">Total Paid (${deliveryFee === 0 ? 'Free Delivery' : 'Incl. R45 Delivery'}):</span>
+          <span class="gold-text">${formatZAR(total)}</span>
+        </div>
+      `;
+
+      state.cart = [];
+      renderProducts();
+      renderCart();
+      closeCart();
+
+      const modal = document.getElementById('orderModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeOrderModal() {
+      const modal = document.getElementById('orderModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    function initAgeGate() {
+      const gate = document.getElementById('ageGate');
+      const actions = document.getElementById('ageGateActions');
+      const blocked = document.getElementById('ageBlockedNotice');
+
+      if (sessionStorage.getItem('nators_age_verified') === 'true') {
+        gate.classList.add('hidden');
+        return;
+      }
+
+      document.body.style.overflow = 'hidden';
+
+      document.getElementById('ageConfirmBtn').addEventListener('click', () => {
+        sessionStorage.setItem('nators_age_verified', 'true');
+        gate.classList.add('hidden');
+        document.body.style.overflow = '';
+      });
+
+      document.getElementById('ageDeclineBtn').addEventListener('click', () => {
+        actions.classList.add('hidden');
+        blocked.classList.remove('hidden');
+      });
+
+      document.getElementById('ageRetryBtn').addEventListener('click', () => {
+        blocked.classList.add('hidden');
+        actions.classList.remove('hidden');
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initAgeGate();
+      renderCategories();
+      renderProducts();
+      renderCart();
+
+      document.getElementById('openCartBtn').addEventListener('click', openCart);
+      document.getElementById('searchInput').addEventListener('input', (e) => {
+        state.search = e.target.value;
+        renderProducts();
+      });
+      document.getElementById('sortSelect').addEventListener('change', (e) => {
+        state.sort = e.target.value;
+        renderProducts();
+      });
+      document.getElementById('deliveryZoneInput').addEventListener('change', checkDeliveryZone);
+    });
+  </script>
+</body>
+</html>
