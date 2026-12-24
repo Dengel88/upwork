@@ -3,70 +3,257 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ayman K. | Synndicate AI - Commercial & Product Video Showcase</title>
+  <title>Ayman K. | Synndicate AI - English AI Video &amp; Commercial Portfolio</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@1"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #060911; color: #f8fafc; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .card { background: rgba(15, 23, 42, 0.85); border: 1px solid rgba(148, 163, 184, 0.14); backdrop-filter: blur(12px); }
+    .filter-active { background: #10b981; color: #052e16; font-weight: 700; border-color: #10b981; }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen font-sans p-6 md:p-12">
-  <div class="max-w-5xl mx-auto space-y-10">
-    <header class="border-b border-slate-800 pb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-      <div>
-        <div class="text-xs uppercase tracking-widest text-amber-400 font-semibold mb-1">Ayman K. | Synndicate AI</div>
-        <h1 class="text-3xl font-bold text-white">AI Commercial & Product Video Showcase</h1>
-        <p class="text-slate-400 text-sm mt-1">End-to-End Generative Video Production, Product Geometry Locking & Multi-Agent Pipelines</p>
-      </div>
-      <a href="../appliance-90-pipeline/" class="inline-flex items-center px-4 py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition">
-        Open 90-Appliance Pipeline Demo &rarr;
-      </a>
-    </header>
+<body class="min-h-screen pb-20 selection:bg-emerald-400 selection:text-slate-950">
 
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
+  <!-- Sticky Top Bar -->
+  <header class="border-b border-slate-800/90 bg-slate-950/90 sticky top-0 z-40 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <a href="../" class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-sky-500 to-indigo-600 flex items-center justify-center font-extrabold text-slate-950 text-sm mono">
+          AK
+        </a>
         <div>
-          <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">Showcase 01 - Neuroclip Studio & Synndicate AI (English)</span>
-          <h2 class="text-xl font-bold text-white mt-2">Synndicate AI / Neuroclip Studio - Full English Brand & Pipeline Film (1:34)</h2>
-          <p class="text-slate-400 text-sm">Multi-shot character & visual continuity, cinematic lighting, custom sound design, and English voiceover.</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-bold text-base sm:text-lg tracking-tight text-white">Ayman K. | Synndicate AI - Video Production Reel</h1>
+            <span class="px-2.5 py-0.5 text-[11px] font-semibold rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 mono">English Portfolio</span>
+          </div>
+          <p class="text-xs text-slate-400">Cinematic AI Commercials · 2D Comic Explainers · Zero-Warp Product Spots · Programmatic Pipelines</p>
         </div>
-        <a href="./neuroclip-showcase-en.mp4" download class="text-xs text-slate-300 hover:text-white underline font-mono">
-          Download MP4 (neuroclip-showcase-en.mp4)
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="../" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs text-slate-200 font-semibold transition">
+          &larr; All Engineering Prototypes
         </a>
       </div>
-      <div class="w-full bg-black rounded-xl overflow-hidden border border-slate-800 aspect-video">
-        <video id="mux_video" controls preload="metadata" class="w-full h-full object-contain"></video>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-8 space-y-8">
+
+    <!-- Hero Summary -->
+    <section class="card rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+      <div class="max-w-2xl space-y-3">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/30 text-sky-300 text-xs font-semibold mono">
+          MULTI-FORMAT AI VIDEO &amp; POST-PRODUCTION SHOWCASE
+        </div>
+        <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white">
+          Locked Character Continuity, Clean Compositing &amp; Studio Audio
+        </h2>
+        <p class="text-sm text-slate-300 leading-relaxed">
+          Every reel below is produced end-to-end using modern generative video models (Kling 3 Pro, Google Veo, Higgsfield, Nano Banana, Runway) paired with deterministic post-production (Claude Code, Remotion, FFmpeg, ElevenLabs voiceovers, and -14 LUFS loudness mastering).
+        </p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 min-w-[260px] text-xs">
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+          <div class="text-slate-400 text-[11px] uppercase font-semibold">Continuity</div>
+          <div class="text-lg font-extrabold text-emerald-400 mt-0.5">Locked Sheets</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Multi-angle character &amp; product refs</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+          <div class="text-slate-400 text-[11px] uppercase font-semibold">Logos &amp; UI</div>
+          <div class="text-lg font-extrabold text-sky-400 mt-0.5">Zero Warp</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Clean planar post-compositing</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+          <div class="text-slate-400 text-[11px] uppercase font-semibold">Languages</div>
+          <div class="text-lg font-extrabold text-amber-400 mt-0.5">EN / AR / 30+</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">ElevenLabs VO + word-sync captions</div>
+        </div>
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800">
+          <div class="text-slate-400 text-[11px] uppercase font-semibold">Audio Mix</div>
+          <div class="text-lg font-extrabold text-indigo-400 mt-0.5">-14 LUFS</div>
+          <div class="text-[11px] text-slate-400 mt-0.5">Foley, SFX &amp; auto-ducked score</div>
+        </div>
       </div>
     </section>
 
-    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-4">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2">
-        <div>
-          <span class="text-xs font-mono uppercase px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Showcase 02 - English Commercial Spot</span>
-          <h2 class="text-xl font-bold text-white mt-2">Commercial Product & Brand Spot (English)</h2>
-          <p class="text-slate-400 text-sm">High-contrast commercial lighting, controlled camera movement, and clean post-production finishing.</p>
-        </div>
-        <a href="./synndicate-en-showcase.mp4" download class="text-xs text-slate-300 hover:text-white underline font-mono">
-          Download MP4 (synndicate-en-showcase.mp4)
-        </a>
+    <!-- Category Filters -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap gap-2" id="filterBar">
+        <button data-filter="all" onclick="setFilter('all')" class="filter-btn filter-active px-3.5 py-2 rounded-xl border border-slate-800 text-xs transition">All Reels</button>
+        <button data-filter="explainer" onclick="setFilter('explainer')" class="filter-btn px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:border-slate-600 text-xs transition">2D Explainers &amp; YouTube</button>
+        <button data-filter="cinematic" onclick="setFilter('cinematic')" class="filter-btn px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:border-slate-600 text-xs transition">Cinematic &amp; Narrative</button>
+        <button data-filter="product" onclick="setFilter('product')" class="filter-btn px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:border-slate-600 text-xs transition">Product &amp; Commercial</button>
+        <button data-filter="pipeline" onclick="setFilter('pipeline')" class="filter-btn px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:border-slate-600 text-xs transition">AI Production Pipelines</button>
       </div>
-      <div class="w-full bg-black rounded-xl overflow-hidden border border-slate-800 aspect-video">
-        <video controls preload="metadata" class="w-full h-full object-contain" src="./synndicate-en-showcase.mp4"></video>
+      <div id="reelCounter" class="text-xs text-slate-400 mono"></div>
+    </div>
+
+    <!-- Video Showcase Grid -->
+    <section id="videoGrid" class="grid lg:grid-cols-2 gap-6"></section>
+
+    <!-- Production Standards Strip -->
+    <section class="grid md:grid-cols-4 gap-4 pt-4">
+      <div class="card rounded-2xl p-4">
+        <div class="text-xs font-bold text-emerald-400 mono mb-1">01. STORYBOARD FIRST</div>
+        <p class="text-xs text-slate-300 leading-relaxed">Character turnaround sheets and visual keyframes are locked and approved before generating motion, eliminating face drift.</p>
+      </div>
+      <div class="card rounded-2xl p-4">
+        <div class="text-xs font-bold text-sky-400 mono mb-1">02. LOW-COST CODE MOTION</div>
+        <p class="text-xs text-slate-300 leading-relaxed">For YouTube and business explainers, Nano Banana sprites are animated programmatically with Claude Code, Remotion, and FFmpeg.</p>
+      </div>
+      <div class="card rounded-2xl p-4">
+        <div class="text-xs font-bold text-amber-400 mono mb-1">03. AUDIO &amp; CAPTIONS</div>
+        <p class="text-xs text-slate-300 leading-relaxed">Whisper word-level timestamps drive dynamic captions, paired with Foley SFX, auto-ducked music, and -14 LUFS loudness targets.</p>
+      </div>
+      <div class="card rounded-2xl p-4">
+        <div class="text-xs font-bold text-indigo-400 mono mb-1">04. FULL RIGHTS &amp; NDA</div>
+        <p class="text-xs text-slate-300 leading-relaxed">All finished masters, project templates, and source assets are delivered with cleared commercial rights under NDA on request.</p>
       </div>
     </section>
-  </div>
+
+  </main>
 
   <script>
-    (function() {
-      const video = document.getElementById('mux_video');
-      const muxSrc = 'https://stream.mux.com/uCH1BPasMGwHgvFsXdL9008d6l6FU6mu57X1drSk02V2E.m3u8';
-      if (window.Hls && Hls.isSupported()) {
-        const hls = new Hls();
-        hls.loadSource(muxSrc);
-        hls.attachMedia(video);
-      } else if (video.canPlayType('application/vnd.apple.mpegurl')) {
-        video.src = muxSrc;
-      } else {
-        video.src = './neuroclip-showcase-en.mp4';
+    const params = new URLSearchParams(window.location.search);
+    const includeSatire = params.get('satire') === '1' || params.get('reel') === 'story';
+
+    const REELS = [
+      {
+        id: 'manifesto',
+        category: 'cinematic',
+        badge: 'CINEMATIC BRAND FILM · 1:28',
+        badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        title: 'Synndicate AI - Cinematic Brand Manifesto (English)',
+        desc: 'Multi-character narrative brand film showcasing 6 distinct recurring personas, volumetric sci-fi lighting, English voiceover, word-synced captions, and custom orchestral sound design.',
+        tools: ['Kling 3 Pro', 'Higgsfield', 'ElevenLabs EN', 'Custom SFX & Score'],
+        type: 'mp4',
+        src: './syndicate-manifest-en.mp4',
+        poster: './poster_manifest.jpg',
+        demoLink: '../storytelling-ads-en-ar/',
+        demoLabel: 'Open Production Breakdown'
+      },
+      {
+        id: 'zepto-2d',
+        category: 'explainer',
+        badge: '2D COMIC EXPLAINER · 0:15',
+        badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        title: 'Zepto $5B Business Story - 2D Comic YouTube Explainer',
+        desc: 'Low-cost YouTube animation pipeline built with Nano Banana character sheets (consistent reusable pose cutouts) + Claude Code programmatic Ken Burns motion, animated valuation chart, and word-synced captions.',
+        tools: ['Nano Banana', 'Claude Code', 'FFmpeg / Python', 'Animated Charts'],
+        type: 'mp4',
+        src: '../yt-2d-animation-pipeline/assets/zepto_demo_15s.mp4',
+        poster: '../yt-2d-animation-pipeline/assets/zepto_demo_poster.jpg',
+        demoLink: '../yt-2d-animation-pipeline/',
+        demoLabel: 'Open Pipeline + Cost Calculator'
+      },
+      {
+        id: 'trump-satire',
+        category: 'cinematic',
+        satireOnly: true,
+        badge: 'NARRATIVE SATIRE & STORYTELLING · 1:41',
+        badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        title: 'English Narrative Satire & Character Lip-Sync Showcase',
+        desc: 'High-retention satirical storytelling reel demonstrating expressive AI character acting, tight comedic pacing, multi-scene continuity, natural lip-sync, and punchy sound design.',
+        tools: ['Consistent Character Acting', 'Lip-Sync', 'Pacing & Sound Design', 'English VO'],
+        type: 'mp4',
+        src: './trump-satire-en.mp4',
+        poster: './poster_trump.jpg'
+      },
+      {
+        id: 'arc-fintech',
+        category: 'explainer',
+        badge: 'B2B SAAS / FINTECH EXPLAINER',
+        badgeClass: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        title: 'Arc Invoicing vs. Traditional Banking - B2B Product Explainer',
+        desc: 'Clean English B2B fintech explainer breaking down cross-border settlement speed and cost savings with clear visual metaphors, crisp pacing, and executive narration.',
+        tools: ['B2B Storytelling', 'Motion Graphics', 'English Voiceover', 'SaaS Product Demo'],
+        type: 'youtube',
+        youtubeId: '71x6kP8m4TE'
+      },
+      {
+        id: 'wisberg-product',
+        category: 'product',
+        badge: 'ZERO-WARP PRODUCT COMMERCIAL · 1080P',
+        badgeClass: 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+        title: 'WISBERG Home Appliance - Zero Logo-Warp Commercial Spot',
+        desc: 'Commercial product showcase engineered for a 90-clip appliance service matrix: locked technician continuity, realistic studio lighting, and pixel-clean brand logo fidelity across every shot.',
+        tools: ['Nano Banana Pro', 'Kling 3 Pro', 'Zero-Warp Compositing', 'FFmpeg QC'],
+        type: 'mp4',
+        src: './wisberg-product-spot.mp4',
+        poster: './poster_wisberg.jpg',
+        demoLink: '../appliance-90-pipeline/',
+        demoLabel: 'Open 90-Clip Factory Spec'
+      },
+      {
+        id: 'neuroclip-pipeline',
+        category: 'pipeline',
+        badge: 'MULTI-AGENT AI DIRECTOR PIPELINE',
+        badgeClass: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+        title: 'Neuroclip Studio - Autonomous Storyboard & Shot Pipeline Demo',
+        desc: 'Live walkthrough of our multi-agent director engine (FastAPI + Gemini) that converts a brief into validated storyboards, locked continuity prompts, and render-ready video shots.',
+        tools: ['Multi-Agent AI', 'FastAPI + Gemini', 'Continuity Guardrails', 'Automation'],
+        type: 'youtube',
+        youtubeId: 'mWGxpcEkDH4'
       }
-    })();
+    ];
+
+    let currentFilter = 'all';
+
+    function setFilter(f) {
+      currentFilter = f;
+      document.querySelectorAll('.filter-btn').forEach(btn => {
+        const active = btn.dataset.filter === f;
+        btn.className = active
+          ? 'filter-btn filter-active px-3.5 py-2 rounded-xl border text-xs transition'
+          : 'filter-btn px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 hover:border-slate-600 text-xs transition';
+      });
+      renderReels();
+    }
+
+    function renderReels() {
+      const visible = REELS.filter(r => (!r.satireOnly || includeSatire) && (currentFilter === 'all' || r.category === currentFilter));
+      document.getElementById('reelCounter').textContent = `Showing ${visible.length} video${visible.length === 1 ? '' : 's'}`;
+
+      document.getElementById('videoGrid').innerHTML = visible.map(r => {
+        const mediaHtml = r.type === 'youtube'
+          ? `<div class="aspect-video w-full rounded-xl overflow-hidden bg-black border border-slate-800">
+               <iframe class="w-full h-full" src="https://www.youtube.com/embed/${r.youtubeId}?rel=0" title="${r.title}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+             </div>`
+          : `<div class="aspect-video w-full rounded-xl overflow-hidden bg-black border border-slate-800">
+               <video controls preload="metadata" playsinline poster="${r.poster}" class="w-full h-full object-contain">
+                 <source src="${r.src}" type="video/mp4" />
+               </video>
+             </div>`;
+
+        const linkHtml = r.demoLink
+          ? `<a href="${r.demoLink}" class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 transition whitespace-nowrap">${r.demoLabel} &rarr;</a>`
+          : '';
+
+        return `
+          <article class="card rounded-2xl p-5 flex flex-col justify-between space-y-4">
+            <div class="space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="px-2.5 py-0.5 rounded-full border text-[11px] font-semibold mono ${r.badgeClass}">${r.badge}</span>
+                ${linkHtml}
+              </div>
+              <h3 class="text-lg font-bold text-white leading-snug">${r.title}</h3>
+              ${mediaHtml}
+              <p class="text-xs text-slate-300 leading-relaxed">${r.desc}</p>
+            </div>
+            <div class="pt-3 border-t border-slate-800/80 flex flex-wrap gap-1.5">
+              ${r.tools.map(t => `<span class="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-[11px] text-slate-300 mono">${t}</span>`).join('')}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    renderReels();
   </script>
 </body>
 </html>
