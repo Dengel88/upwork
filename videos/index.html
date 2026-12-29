@@ -124,6 +124,17 @@
 
     const REELS = [
       {
+        id: 'milo-firefly-3d',
+        category: 'cinematic',
+        badge: '3D ANIMATED SHORT · 0:26',
+        badgeClass: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        title: "Milo and the Lost Firefly - 3D Children's Animated Short (6 Shots)",
+        desc: 'Original 6-shot 3D children\'s animated short demonstrating locked character continuity across wide, close-up, over-the-shoulder, action, and macro hand shots, paired with natural American English narration, custom whimsical orchestral score, firefly SFX, and -14 LUFS mastering.',
+        tools: ['Locked 3D Character Sheet', '6-Shot Continuity', '24fps Animation', 'EN Narration & Score'],
+        type: 'mp4',
+        src: './milo-firefly-3d-en.mp4'
+      },
+      {
         id: 'manifesto',
         category: 'cinematic',
         badge: 'CINEMATIC BRAND FILM · 1:28',
@@ -224,7 +235,7 @@
                <iframe class="w-full h-full" src="https://www.youtube.com/embed/${r.youtubeId}?rel=0" title="${r.title}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen loading="lazy"></iframe>
              </div>`
           : `<div class="aspect-video w-full rounded-xl overflow-hidden bg-black border border-slate-800">
-               <video controls preload="metadata" playsinline poster="${r.poster}" class="w-full h-full object-contain">
+               <video controls preload="metadata" playsinline ${r.poster ? `poster="${r.poster}"` : ''} class="w-full h-full object-contain">
                  <source src="${r.src}" type="video/mp4" />
                </video>
              </div>`;
